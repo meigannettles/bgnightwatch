@@ -3,295 +3,198 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Nightscout Custom View</title>
+  <title>Winnie Nightscout</title>
   <style>
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
-      color: #ffffff;
+      min-height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      overflow: hidden;
-      -webkit-text-size-adjust: 100%;
+      color: #3b1d2a;
+      background: #4b2333 url("./christmas-bg.jpg") center top / cover no-repeat fixed;
+      overflow-x: hidden;
     }
-    body {
-      background: #000000;
+    .dim-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 8, 15, 0);
+      pointer-events: none;
+      transition: background 0.2s ease;
+      z-index: 0;
     }
-
-    /* Theme backgrounds */
-    body.theme-oled {
-      background: #000000;
+    body.dim .dim-overlay {
+      background: rgba(20, 6, 12, 0.58);
     }
-    body.theme-aurora {
-      background: radial-gradient(circle at 20% 15%, #124e4a 0%, #091826 55%, #04070d 100%);
-    }
-    body.theme-sunset {
-      background: linear-gradient(135deg, #2d132c 0%, #6b1d3a 48%, #161124 100%);
-    }
-    body.theme-ocean {
-      background: linear-gradient(180deg, #07263b 0%, #0b132b 65%, #05070f 100%);
-    }
-    body.theme-stars {
-      background:
-        radial-gradient(1.5px 1.5px at 15% 25%, rgba(255,255,255,0.75) 50%, transparent 51%),
-        radial-gradient(1px 1px at 78% 18%, rgba(255,255,255,0.6) 50%, transparent 51%),
-        radial-gradient(1.5px 1.5px at 62% 70%, rgba(255,255,255,0.5) 50%, transparent 51%),
-        radial-gradient(circle at 50% 0%, #191d3a 0%, #05060c 75%);
-    }
-    body.theme-gingerbread {
-      background-color: #261216;
-      background-image:
-        radial-gradient(circle at 14% 18%, rgba(255, 228, 225, 0.22) 0 2px, transparent 3px),
-        radial-gradient(circle at 86% 22%, rgba(255, 214, 153, 0.24) 0 2.5px, transparent 4px),
-        radial-gradient(circle at 28% 78%, rgba(248, 187, 208, 0.18) 0 2px, transparent 3.5px),
-        radial-gradient(circle at 74% 72%, rgba(255, 240, 235, 0.16) 0 1.5px, transparent 3px),
-        repeating-linear-gradient(
-          -45deg,
-          rgba(244, 182, 194, 0.045) 0px,
-          rgba(244, 182, 194, 0.045) 10px,
-          transparent 10px,
-          transparent 24px
-        ),
-        radial-gradient(circle at 50% 0%, #6b3438 0%, #3a1b1e 55%, #1c0d10 100%);
-      background-size: 180px 180px, 220px 220px, 200px 200px, 160px 160px, auto, 100% 100%;
-    }
-
-    .topbar {
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 14px 14px 24px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 14px;
-      background: #1c1c1e;
-      border-bottom: 1px solid #2c2c2e;
-      font-size: 18px;
-      font-weight: 600;
-      gap: 8px;
-    }
-    .subject-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      white-space: nowrap;
-    }
-    .charm {
-      display: none;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: rgba(255, 228, 230, 0.14);
-      border: 1px solid rgba(249, 213, 220, 0.45);
-      color: #ffe4e6;
-      white-space: nowrap;
-    }
-    body.theme-gingerbread .charm {
-      display: inline-flex;
-    }
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .theme-select {
-      background: #2c2c2e;
-      color: #ffffff;
-      border: 1px solid #48484a;
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 13px;
-      max-width: 150px;
-    }
-    .status {
-      font-size: 13px;
-      color: #8e8e93;
-      white-space: nowrap;
-    }
-
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      padding: 12px 16px 6px 16px;
+      flex-direction: column;
       gap: 12px;
     }
-    .clock {
-      font-size: 56px;
-      font-weight: 300;
-      line-height: 1.05;
-      color: #d1d1d6;
+    .top-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
-    .age-wrap {
-      margin-top: 6px;
+    .chip, .dim-btn {
+      background: rgba(255, 245, 248, 0.88);
+      color: #4a1e30;
+      border: 1.5px solid rgba(235, 155, 182, 0.9);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
     }
-    .age {
+    .dim-btn { cursor: pointer; }
+
+    .hero-card {
+      margin: 6px auto 0;
+      width: min(270px, 76vw);
+      padding: 14px 18px 16px;
+      border-radius: 999px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 25%, rgba(255, 250, 252, 0.96), rgba(248, 205, 220, 0.9));
+      border: 3px solid rgba(255, 232, 240, 0.95);
+      box-shadow: 0 10px 26px rgba(58, 16, 33, 0.35);
+    }
+    .subject-pill {
       display: inline-block;
-      padding: 3px 8px;
-      border: 1px solid #8e8e93;
-      border-radius: 4px;
-      font-size: 18px;
-      color: #ffffff;
-      background: rgba(17, 17, 17, 0.72);
-      white-space: nowrap;
-    }
-    .hours {
-      margin-top: 10px;
-      font-size: 17px;
-      color: #8e8e93;
-      white-space: nowrap;
-    }
-    .hours button {
-      background: transparent;
-      border: none;
-      color: #d1d1d6;
-      font-size: 17px;
-      padding: 2px 6px;
-      margin-left: 2px;
-      cursor: pointer;
-    }
-    .hours button.active {
-      background: #3a3a3c;
-      color: #64d2ff;
-      border-radius: 4px;
-    }
-    .bg-block {
-      text-align: right;
+      background: #fff7fa;
+      border: 1.5px solid #e79ab5;
+      border-radius: 999px;
+      padding: 3px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #4a1e30;
+      margin-bottom: 6px;
     }
     .bg-row {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
-      gap: 10px;
+      justify-content: center;
+      gap: 8px;
     }
     .bg {
-      font-size: 72px;
-      font-weight: 500;
+      font-size: 64px;
+      font-weight: 800;
       line-height: 1;
-      color: #ffd60a;
+      color: #2b141e;
     }
     .arrow {
-      font-size: 54px;
+      font-size: 40px;
       line-height: 1;
-      color: #ffffff;
+      color: #b8335a;
+      font-weight: 700;
     }
-    .pills {
-      margin-top: 8px;
+    .age {
+      margin-top: 4px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #6d3a4f;
+    }
+    .meta-row {
       display: flex;
-      justify-content: flex-end;
+      justify-content: center;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chart-card {
+      flex: 1;
+      min-height: 330px;
+      border-radius: 26px;
+      padding: 12px 10px 10px;
+      background: rgba(255, 241, 246, 0.84);
+      border: 3px solid rgba(255, 246, 250, 0.95);
+      box-shadow: 0 12px 28px rgba(48, 12, 27, 0.35);
+      display: flex;
+      flex-direction: column;
+    }
+    .hours-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 6px 8px;
+    }
+    .hours {
+      display: flex;
+      align-items: center;
+      gap: 4px;
       flex-wrap: nowrap;
     }
-    .pill {
-      padding: 3px 8px;
-      border: 1px solid #8e8e93;
-      border-radius: 4px;
-      font-size: 18px;
-      color: #ffffff;
-      background: rgba(17, 17, 17, 0.72);
+    .hours button {
+      border: none;
+      background: transparent;
+      color: #5b2b3f;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
       white-space: nowrap;
     }
-    .chart-wrap {
+    .hours button.active {
+      background: linear-gradient(180deg, #f39ab8, #d96b92);
+      color: #ffffff;
+    }
+    .canvas-wrap {
       position: relative;
-      width: 100%;
-      height: calc(100% - 215px);
-      min-height: 220px;
-      background: rgba(0, 0, 0, 0.25);
+      flex: 1;
+      min-height: 260px;
     }
     canvas {
       display: block;
       width: 100%;
       height: 100%;
     }
-
-    /* Gingerbread accent overrides */
-    body.theme-gingerbread .topbar {
-      background: #36191e;
-      border-bottom: 2px dashed rgba(255, 228, 225, 0.45);
-      color: #ffe4e6;
-    }
-    body.theme-gingerbread .clock {
-      color: #f9d5dc;
-    }
-    body.theme-gingerbread .pill,
-    body.theme-gingerbread .age {
-      background: rgba(38, 18, 22, 0.82);
-      border-color: rgba(249, 213, 220, 0.55);
-      color: #fff1f2;
-    }
-    body.theme-gingerbread .theme-select {
-      background: #4a2228;
-      border-color: rgba(249, 213, 220, 0.5);
-      color: #ffe4e6;
-    }
-    body.theme-gingerbread .hours button.active {
-      background: #6b3438;
-      color: #ffe4e6;
-    }
-    body.theme-gingerbread .chart-wrap {
-      background: rgba(20, 9, 12, 0.42);
-      border-top: 1px solid rgba(249, 213, 220, 0.18);
-    }
   </style>
 </head>
-<body class="theme-oled">
-  <div class="topbar">
-    <div class="subject-wrap">
-      <div id="subject">Winnie</div>
-      <span class="charm" aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="5.5" r="2.8" fill="#d99b66" stroke="#fff1f2" stroke-width="1.3"/>
-          <path d="M7.5 10.5c1.6-1.4 3.1-1.9 4.5-1.9s2.9.5 4.5 1.9l1.8 1.6-1.8 1.9-1.9-1.3v4.8l1.6 3.5-2.3 1-1.9-3.4-1.9 3.4-2.3-1 1.6-3.5v-4.8l-1.9 1.3-1.8-1.9 1.8-1.6z" fill="#c68652" stroke="#fff1f2" stroke-width="1.2" stroke-linejoin="round"/>
-          <circle cx="12" cy="12.3" r="1" fill="#ffc2d4"/>
-          <circle cx="12" cy="15.1" r="1" fill="#fff1f2"/>
-        </svg>
-        <span>icing &amp; spice</span>
-      </span>
-    </div>
-    <div class="topbar-right">
-      <select id="themeSelect" class="theme-select" aria-label="Background theme">
-        <option value="oled">OLED Black</option>
-        <option value="gingerbread">Pink Gingerbread</option>
-        <option value="aurora">Aurora</option>
-        <option value="sunset">Sunset</option>
-        <option value="ocean">Deep Ocean</option>
-        <option value="stars">Starfield</option>
-      </select>
-      <div class="status" id="status">Loading...</div>
-    </div>
-  </div>
-
-  <div class="header">
-    <div>
-      <div class="clock" id="clock">--:--</div>
-      <div class="age-wrap"><span class="age" id="age">--</span></div>
-      <div class="hours">
-        Hours:
-        <button type="button" data-hours="2" class="active">2</button>
-        <button type="button" data-hours="3">3</button>
-        <button type="button" data-hours="6">6</button>
-        <button type="button" data-hours="12">12</button>
-        <button type="button" data-hours="24">24</button>
-      </div>
+<body>
+  <div class="dim-overlay"></div>
+  <div class="app">
+    <div class="top-controls">
+      <div class="chip" id="status">Loading...</div>
+      <button type="button" class="dim-btn" id="dimBtn">Night Dim</button>
     </div>
 
-    <div class="bg-block">
+    <div class="hero-card">
+      <div class="subject-pill">Winnie</div>
       <div class="bg-row">
         <div class="bg" id="bg">---</div>
         <div class="arrow" id="arrow"></div>
       </div>
-      <div class="pills">
-        <span class="pill" id="delta">-- mg/dL</span>
-        <span class="pill" id="iob">IOB ---U</span>
+      <div class="age" id="age">--</div>
+    </div>
+
+    <div class="meta-row">
+      <span class="chip" id="delta">-- mg/dL</span>
+      <span class="chip" id="iob">IOB ---U</span>
+      <span class="chip" id="clock">--:--</span>
+    </div>
+
+    <div class="chart-card">
+      <div class="hours-bar">
+        <div class="hours">
+          <button type="button" data-hours="3" class="active">3 Hours</button>
+          <button type="button" data-hours="6">6</button>
+          <button type="button" data-hours="12">12</button>
+          <button type="button" data-hours="24">24</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="chart"></canvas>
       </div>
     </div>
-  </div>
-
-  <div class="chart-wrap">
-    <canvas id="chart"></canvas>
   </div>
 
   <script>
@@ -299,80 +202,39 @@
       var BASE_URL = "https://gentle-credit-4adc.meigannettles.workers.dev";
       var TOKEN = "panel-6c533597561d1d40";
       var POLL_MS = 60000;
-      var THEME_KEY = "bgnightwatch_theme";
-
-      var LOW = 55;
-      var TARGET_LOW = 80;
-      var TARGET_HIGH = 180;
+      var LOW = 70;
+      var HIGH = 240;
       var Y_MIN = 40;
       var Y_MAX = 400;
 
-      var selectedHours = 2;
-      var selectedTheme = "oled";
+      var selectedHours = 3;
       var latestEntries = [];
 
-      var DIRECTION_ARROWS = {
-        DoubleUp: "↑↑",
-        SingleUp: "↑",
-        FortyFiveUp: "↗",
-        Flat: "→",
-        FortyFiveDown: "↘",
-        SingleDown: "↓",
-        DoubleDown: "↓↓"
+      var ARROWS = {
+        DoubleUp: "↑↑", SingleUp: "↑", FortyFiveUp: "↗",
+        Flat: "→", FortyFiveDown: "↘", SingleDown: "↓", DoubleDown: "↓↓"
       };
-
-      var themeSelect = document.getElementById("themeSelect");
-
-      function applyTheme(theme) {
-        selectedTheme = theme || "oled";
-        document.body.className = "theme-" + selectedTheme;
-        if (themeSelect) themeSelect.value = selectedTheme;
-        try {
-          localStorage.setItem(THEME_KEY, selectedTheme);
-        } catch (e) {}
-        if (latestEntries.length) drawChart(latestEntries);
-      }
-
-      try {
-        selectedTheme = localStorage.getItem(THEME_KEY) || "oled";
-      } catch (e) {}
-      applyTheme(selectedTheme);
-
-      if (themeSelect) {
-        themeSelect.onchange = function () {
-          applyTheme(this.value);
-        };
-      }
 
       function entryMs(item) {
         if (!item) return 0;
         if (typeof item.mills === "number" && item.mills > 0) return item.mills;
         if (typeof item.date === "number" && item.date > 0) return item.date;
         if (typeof item.dateString === "string") {
-          var parsed = Date.parse(item.dateString);
-          if (!isNaN(parsed)) return parsed;
+          var p = Date.parse(item.dateString);
+          if (!isNaN(p)) return p;
         }
         return 0;
       }
 
-      function authQuery() {
-        return TOKEN ? ("token=" + encodeURIComponent(TOKEN)) : "";
-      }
-
       function xhrJson(path, cb) {
         var sep = path.indexOf("?") === -1 ? "?" : "&";
-        var q = authQuery();
-        var url = BASE_URL.replace(/\/+$/, "") + path + (q ? sep + q : "");
+        var url = BASE_URL.replace(/\/+$/, "") + path + sep + "token=" + encodeURIComponent(TOKEN);
         var req = new XMLHttpRequest();
         req.open("GET", url, true);
         req.onreadystatechange = function () {
           if (req.readyState !== 4) return;
           if (req.status >= 200 && req.status < 300) {
-            try {
-              cb(null, JSON.parse(req.responseText));
-            } catch (e) {
-              cb(e);
-            }
+            try { cb(null, JSON.parse(req.responseText)); } catch (e) { cb(e); }
           } else {
             cb(new Error("HTTP " + req.status));
           }
@@ -380,18 +242,12 @@
         req.send();
       }
 
-      function formatClock(date) {
-        var h = date.getHours();
-        var m = date.getMinutes();
-        h = h % 12;
-        if (h === 0) h = 12;
-        return h + ":" + (m < 10 ? "0" + m : m);
-      }
-
-      function colorForBg(sgv) {
-        if (sgv <= LOW) return "#ff453a";
-        if (sgv < TARGET_LOW || sgv > TARGET_HIGH) return "#ffd60a";
-        return "#30d158";
+      function formatClock(d) {
+        var h = d.getHours();
+        var m = d.getMinutes();
+        var ampm = h >= 12 ? "PM" : "AM";
+        h = h % 12 || 12;
+        return h + (m < 10 ? ":0" + m : ":" + m) + " " + ampm;
       }
 
       function updateClock() {
@@ -401,36 +257,25 @@
       function renderHeader(entries, props) {
         if (!entries || !entries.length) return;
         var newest = entries[0];
-        var prev = entries.length > 1 ? entries[1] : null;
+        var prev = entries[1] || null;
         var sgv = newest.sgv;
 
-        var bgEl = document.getElementById("bg");
-        bgEl.textContent = sgv != null ? sgv : "---";
-        bgEl.style.color = sgv != null ? colorForBg(sgv) : "#ffd60a";
+        document.getElementById("bg").textContent = sgv != null ? sgv : "---";
+        document.getElementById("arrow").textContent = ARROWS[newest.direction] || "";
 
-        document.getElementById("arrow").textContent =
-          DIRECTION_ARROWS[newest.direction] || "";
+        var ms = entryMs(newest);
+        var mins = ms ? Math.max(0, Math.round((Date.now() - ms) / 60000)) : 0;
+        document.getElementById("age").textContent = ms ? (mins + " mins ago") : "--";
 
-        var newestMs = entryMs(newest);
-        var mins = newestMs ? Math.max(0, Math.round((Date.now() - newestMs) / 60000)) : 0;
-        document.getElementById("age").textContent = newestMs ? (mins + " mins ago") : "--";
-
-        var deltaVal = null;
-        if (props && props.delta && typeof props.delta.mgdl === "number") {
-          deltaVal = props.delta.mgdl;
-        } else if (prev && typeof prev.sgv === "number" && typeof sgv === "number") {
-          deltaVal = sgv - prev.sgv;
+        var delta = (props && props.delta && typeof props.delta.mgdl === "number")
+          ? props.delta.mgdl
+          : (prev && typeof prev.sgv === "number" && typeof sgv === "number" ? sgv - prev.sgv : null);
+        if (delta !== null) {
+          document.getElementById("delta").textContent = (delta > 0 ? "+" : "") + delta + " mg/dL";
         }
-        if (deltaVal !== null) {
-          var sign = deltaVal > 0 ? "+" : "";
-          document.getElementById("delta").textContent = sign + deltaVal + " mg/dL";
-        }
-
-        var iobText = "IOB ---U";
         if (props && props.iob && props.iob.display) {
-          iobText = "IOB " + props.iob.display + "U";
+          document.getElementById("iob").textContent = "IOB " + props.iob.display + "U";
         }
-        document.getElementById("iob").textContent = iobText;
       }
 
       function drawChart(entries) {
@@ -445,12 +290,9 @@
 
         var w = rect.width;
         var h = rect.height;
-        var padLeft = 10;
-        var padRight = 52;
-        var padTop = 10;
-        var padBottom = 26;
-        var plotW = Math.max(10, w - padLeft - padRight);
-        var plotH = Math.max(10, h - padTop - padBottom);
+        var padL = 8, padR = 46, padT = 10, padB = 26;
+        var plotW = Math.max(10, w - padL - padR);
+        var plotH = Math.max(10, h - padT - padB);
 
         ctx.clearRect(0, 0, w, h);
 
@@ -458,74 +300,68 @@
         var windowMs = selectedHours * 3600 * 1000;
         var startMs = now - windowMs;
 
-        var isGingerbread = selectedTheme === "gingerbread";
-        var gridColor = isGingerbread ? "#7c585e" : "#3a3a3c";
-        var labelColor = isGingerbread ? "#f9d5dc" : "#d1d1d6";
-        var axisColor = isGingerbread ? "#9e7279" : "#636366";
-
-        function yForBg(v) {
-          var clamped = Math.max(Y_MIN, Math.min(Y_MAX, v));
-          return padTop + (1 - (clamped - Y_MIN) / (Y_MAX - Y_MIN)) * plotH;
+        function yFor(v) {
+          var c = Math.max(Y_MIN, Math.min(Y_MAX, v));
+          return padT + (1 - (c - Y_MIN) / (Y_MAX - Y_MIN)) * plotH;
+        }
+        function xFor(ms) {
+          return padL + ((ms - startMs) / windowMs) * plotW;
         }
 
-        function xForMills(m) {
-          return padLeft + ((m - startMs) / windowMs) * plotW;
-        }
+        // Soft target band
+        var yHigh = yFor(HIGH);
+        var yLow = yFor(LOW);
+        ctx.fillStyle = "rgba(244, 166, 193, 0.25)";
+        ctx.fillRect(padL, yHigh, plotW, Math.max(0, yLow - yHigh));
 
-        var guides = [40, 55, 120, 180, 260, 400];
-        ctx.font = "14px -apple-system, sans-serif";
+        // Gold & berry target lines
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#d9a441";
+        ctx.beginPath(); ctx.moveTo(padL, yHigh); ctx.lineTo(w - padR, yHigh); ctx.stroke();
+
+        ctx.strokeStyle = "#c94a6a";
+        ctx.beginPath(); ctx.moveTo(padL, yLow); ctx.lineTo(w - padR, yLow); ctx.stroke();
+
+        // Right-side labels
+        ctx.fillStyle = "#5c283d";
+        ctx.font = "600 13px -apple-system, sans-serif";
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
+        [400, 240, 70, 40].forEach(function (val) {
+          ctx.fillText("- " + val, w - padR + 4, yFor(val));
+        });
 
-        for (var i = 0; i < guides.length; i++) {
-          var g = guides[i];
-          var y = yForBg(g);
-          ctx.strokeStyle = gridColor;
-          ctx.lineWidth = 1;
-          ctx.setLineDash([3, 4]);
-          ctx.beginPath();
-          ctx.moveTo(padLeft, y);
-          ctx.lineTo(w - padRight, y);
-          ctx.stroke();
-
-          ctx.setLineDash([]);
-          ctx.fillStyle = labelColor;
-          ctx.fillText(String(g), w - padRight + 8, y);
-        }
-
-        ctx.strokeStyle = axisColor;
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        ctx.moveTo(w - padRight, padTop);
-        ctx.lineTo(w - padRight, padTop + plotH);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        for (var j = 0; j < entries.length; j++) {
-          var item = entries[j];
+        // Dots
+        for (var i = 0; i < entries.length; i++) {
+          var item = entries[i];
           var ms = entryMs(item);
           if (typeof item.sgv !== "number" || !ms || ms < startMs) continue;
-          var x = xForMills(ms);
-          var yDot = yForBg(item.sgv);
-          ctx.fillStyle = colorForBg(item.sgv);
+          var x = xFor(ms);
+          var y = yFor(item.sgv);
+          ctx.fillStyle = (item.sgv < LOW || item.sgv > HIGH) ? "#9c2244" : "#5e1d33";
           ctx.beginPath();
-          ctx.arc(x, yDot, 4.5, 0, Math.PI * 2);
+          ctx.arc(x, y, i === 0 ? 5.5 : 4, 0, Math.PI * 2);
           ctx.fill();
+          if (i === 0) {
+            ctx.fillStyle = "#fff8fa";
+            ctx.beginPath();
+            ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
 
-        ctx.fillStyle = labelColor;
-        ctx.textAlign = "center";
+        // Bottom time axis
+        ctx.fillStyle = "#5c283d";
         ctx.textBaseline = "top";
-        var ticks = 4;
-        for (var t = 0; t <= ticks; t++) {
-          var tm = startMs + (windowMs * t) / ticks;
-          var tx = xForMills(tm);
-          ctx.fillText(formatClock(new Date(tm)), tx, padTop + plotH + 6);
+        for (var t = 0; t <= 3; t++) {
+          var tm = startMs + (windowMs * t) / 3;
+          ctx.textAlign = t === 0 ? "left" : (t === 3 ? "right" : "center");
+          ctx.fillText(t === 3 ? "Now" : formatClock(new Date(tm)), xFor(tm), padT + plotH + 6);
         }
       }
 
       function refresh() {
-        var count = Math.max(24, Math.ceil((selectedHours * 60) / 5) + 10);
+        var count = Math.max(36, Math.ceil((selectedHours * 60) / 5) + 12);
         xhrJson("/api/v1/entries.json?count=" + count, function (err, entries) {
           if (err || !entries) {
             document.getElementById("status").textContent = "Fetch error";
@@ -534,32 +370,30 @@
           latestEntries = entries;
           document.getElementById("status").textContent = "Synced";
           drawChart(latestEntries);
-
           xhrJson("/api/v2/properties.json", function (pErr, props) {
             renderHeader(latestEntries, pErr ? null : props);
           });
         });
       }
 
-      var buttons = document.querySelectorAll(".hours button");
-      for (var b = 0; b < buttons.length; b++) {
-        buttons[b].onclick = function () {
-          for (var k = 0; k < buttons.length; k++) {
-            buttons[k].className = "";
-          }
+      document.querySelectorAll(".hours button").forEach(function (btn) {
+        btn.onclick = function () {
+          document.querySelectorAll(".hours button").forEach(function (b) { b.className = ""; });
           this.className = "active";
           selectedHours = parseInt(this.getAttribute("data-hours"), 10);
           refresh();
         };
-      }
+      });
+
+      document.getElementById("dimBtn").onclick = function () {
+        document.body.classList.toggle("dim");
+      };
 
       updateClock();
       refresh();
       setInterval(updateClock, 15000);
       setInterval(refresh, POLL_MS);
-      window.onresize = function () {
-        if (latestEntries.length) drawChart(latestEntries);
-      };
+      window.onresize = function () { if (latestEntries.length) drawChart(latestEntries); };
     })();
   </script>
 </body>

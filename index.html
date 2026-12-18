@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Winnie">
+  <link rel="apple-touch-icon" href="./christmas-bg.JPEG">
   <title>Winnie Nightscout</title>
   <style>
     * { box-sizing: border-box; }
@@ -87,7 +91,11 @@
       height: 100%;
       max-width: 580px;
       margin: 0 auto;
-      padding: 12px 14px 14px;
+      padding:
+        calc(12px + env(safe-area-inset-top))
+        calc(14px + env(safe-area-inset-right))
+        calc(14px + env(safe-area-inset-bottom))
+        calc(14px + env(safe-area-inset-left));
       display: flex;
       flex-direction: column;
       gap: 10px;

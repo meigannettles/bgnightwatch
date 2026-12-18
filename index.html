@@ -204,18 +204,17 @@
       white-space: nowrap;
     }
 
+    /* Transparent glowing chart card */
     .chart-card {
       flex: 1;
       min-height: 220px;
       border-radius: 24px;
       padding: 10px 10px 8px;
-      background:
-        radial-gradient(circle at 50% 35%, rgba(255, 192, 217, 0.14), rgba(22, 10, 16, 0.88) 72%),
-        rgba(18, 9, 14, 0.86);
-      border: 2px solid rgba(255, 196, 218, 0.65);
+      background: transparent;
+      border: 2px solid rgba(255, 226, 238, 0.72);
       box-shadow:
-        0 0 22px rgba(255, 150, 190, 0.28),
-        inset 0 0 24px rgba(255, 170, 205, 0.12);
+        0 0 22px rgba(255, 150, 190, 0.34),
+        inset 0 0 18px rgba(255, 220, 235, 0.14);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -225,7 +224,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      padding: 0 4px 6px;
+      padding: 2px 6px 6px;
+      border-radius: 14px;
+      background: rgba(45, 18, 30, 0.42);
       flex-shrink: 0;
     }
     .hours {
@@ -234,23 +235,27 @@
       gap: 3px;
       flex-wrap: nowrap;
       font-size: 13px;
-      color: #f8d4e2;
+      font-weight: 700;
+      color: #fff2f7;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
     }
     .hours button {
       border: none;
       background: transparent;
-      color: #ffe8f1;
+      color: #fff2f7;
       font-size: 13px;
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
     }
     .hours button.active {
       background: linear-gradient(180deg, #ff9ec4, #d85a8c);
       color: #ffffff;
-      box-shadow: 0 0 10px rgba(255, 158, 196, 0.6);
+      box-shadow: 0 0 10px rgba(255, 158, 196, 0.65);
+      text-shadow: none;
     }
     .canvas-wrap {
       position: relative;
@@ -261,6 +266,7 @@
       display: block;
       width: 100%;
       height: 100%;
+      background: transparent;
     }
 
     body:not(.theme-gingerbread) .chip,
@@ -288,21 +294,23 @@
     }
     body:not(.theme-gingerbread) .arrow { color: #ff9ec4; }
     body:not(.theme-gingerbread) .age { color: #d4c8d2; }
-    body:not(.theme-gingerbread) .chart-card { background: rgba(12, 12, 20, 0.82); }
+    body:not(.theme-gingerbread) .chart-card {
+      background: transparent;
+    }
 
-    body.theme-hawaii .chart-card { border-color: rgba(255, 214, 102, 0.65); box-shadow: 0 0 22px rgba(255, 183, 77, 0.3); }
+    body.theme-hawaii .chart-card { border-color: rgba(255, 214, 102, 0.65); box-shadow: 0 0 22px rgba(255, 183, 77, 0.34); }
     body.theme-hawaii .hours button.active { background: linear-gradient(180deg, #ffb703, #fb8500); }
-    body.theme-hearts .chart-card, body.theme-velvet .chart-card { border-color: rgba(255, 110, 175, 0.68); box-shadow: 0 0 24px rgba(255, 77, 148, 0.36); }
+    body.theme-hearts .chart-card, body.theme-velvet .chart-card { border-color: rgba(255, 110, 175, 0.68); box-shadow: 0 0 24px rgba(255, 77, 148, 0.4); }
     body.theme-hearts .hours button.active, body.theme-velvet .hours button.active { background: linear-gradient(180deg, #ff70b8, #d61f69); }
-    body.theme-frenchies .chart-card { border-color: rgba(244, 186, 206, 0.6); box-shadow: 0 0 22px rgba(214, 150, 172, 0.3); }
+    body.theme-frenchies .chart-card { border-color: rgba(244, 186, 206, 0.62); box-shadow: 0 0 22px rgba(214, 150, 172, 0.34); }
     body.theme-frenchies .hours button.active { background: linear-gradient(180deg, #e598b5, #9c5a72); }
-    body.theme-coquette .chart-card, body.theme-sakura .chart-card { border-color: rgba(255, 183, 213, 0.65); box-shadow: 0 0 22px rgba(255, 158, 196, 0.32); }
+    body.theme-coquette .chart-card, body.theme-sakura .chart-card { border-color: rgba(255, 183, 213, 0.65); box-shadow: 0 0 22px rgba(255, 158, 196, 0.36); }
     body.theme-coquette .hours button.active, body.theme-sakura .hours button.active { background: linear-gradient(180deg, #ffb3d1, #db5a8e); }
-    body.theme-cottoncandy .chart-card { border-color: rgba(125, 211, 252, 0.62); box-shadow: 0 0 22px rgba(244, 114, 182, 0.3); }
+    body.theme-cottoncandy .chart-card { border-color: rgba(125, 211, 252, 0.65); box-shadow: 0 0 22px rgba(244, 114, 182, 0.34); }
     body.theme-cottoncandy .hours button.active { background: linear-gradient(180deg, #7dd3fc, #ec4899); }
-    body.theme-oled .chart-card { border-color: rgba(100, 210, 255, 0.45); box-shadow: 0 0 20px rgba(100, 210, 255, 0.22); }
+    body.theme-oled .chart-card { border-color: rgba(100, 210, 255, 0.5); box-shadow: 0 0 20px rgba(100, 210, 255, 0.25); }
     body.theme-oled .hours button.active { background: #0a84ff; }
-    body.theme-aurora .chart-card { border-color: rgba(94, 234, 212, 0.5); box-shadow: 0 0 22px rgba(45, 212, 191, 0.28); }
+    body.theme-aurora .chart-card { border-color: rgba(94, 234, 212, 0.55); box-shadow: 0 0 22px rgba(45, 212, 191, 0.32); }
     body.theme-aurora .hours button.active { background: linear-gradient(180deg, #2dd4bf, #0f766e); }
   </style>
 </head>
@@ -380,16 +388,16 @@
       var latestEntries = [];
 
       var THEME_META = {
-        gingerbread: { grid: "rgba(255, 195, 220, 0.24)", band: "rgba(255, 205, 226, 0.55)", glow: "rgba(255, 145, 190, 0.48)", tick: "rgba(255, 220, 235, 0.78)", label: "#ffe8f1", axisLabel: "#f9d6e4" },
-        hawaii:      { grid: "rgba(255, 214, 102, 0.22)", band: "rgba(255, 214, 102, 0.52)", glow: "rgba(255, 183, 3, 0.5)",   tick: "rgba(125, 211, 252, 0.78)", label: "#fef3c7", axisLabel: "#bae6fd" },
-        hearts:      { grid: "rgba(255, 110, 175, 0.24)", band: "rgba(255, 110, 175, 0.58)", glow: "rgba(255, 77, 148, 0.55)",  tick: "rgba(255, 192, 220, 0.8)",  label: "#ffe4f0", axisLabel: "#fbcfe8" },
-        frenchies:   { grid: "rgba(244, 186, 206, 0.24)", band: "rgba(244, 186, 206, 0.52)", glow: "rgba(214, 150, 172, 0.48)", tick: "rgba(250, 224, 216, 0.78)", label: "#fdf2f5", axisLabel: "#edd5dc" },
-        coquette:    { grid: "rgba(255, 183, 213, 0.25)", band: "rgba(255, 183, 213, 0.55)", glow: "rgba(255, 158, 196, 0.5)",  tick: "rgba(255, 224, 236, 0.8)",  label: "#fff0f6", axisLabel: "#ffd6e7" },
-        sakura:      { grid: "rgba(255, 183, 213, 0.24)", band: "rgba(255, 183, 213, 0.52)", glow: "rgba(244, 114, 182, 0.48)", tick: "rgba(252, 231, 243, 0.78)", label: "#fdf2f8", axisLabel: "#fbcfe8" },
-        velvet:      { grid: "rgba(244, 114, 182, 0.24)", band: "rgba(244, 114, 182, 0.55)", glow: "rgba(219, 39, 119, 0.52)",  tick: "rgba(251, 207, 232, 0.78)", label: "#fce7f3", axisLabel: "#f9a8d4" },
-        cottoncandy: { grid: "rgba(125, 211, 252, 0.24)", band: "rgba(244, 114, 182, 0.55)", glow: "rgba(244, 114, 182, 0.5)",  tick: "rgba(224, 242, 254, 0.78)", label: "#f0f9ff", axisLabel: "#fbcfe8" },
-        oled:        { grid: "rgba(100, 210, 255, 0.2)",  band: "rgba(100, 210, 255, 0.45)", glow: "rgba(10, 132, 255, 0.45)",  tick: "rgba(180, 235, 255, 0.7)",  label: "#d8f3ff", axisLabel: "#a1c6d9" },
-        aurora:      { grid: "rgba(94, 234, 212, 0.22)",  band: "rgba(94, 234, 212, 0.5)",  glow: "rgba(45, 212, 191, 0.5)",   tick: "rgba(153, 246, 228, 0.75)", label: "#ccfbf1", axisLabel: "#99f6e4" }
+        gingerbread: { grid: "rgba(255, 240, 246, 0.52)", band: "rgba(255, 225, 238, 0.85)", glow: "rgba(255, 145, 190, 0.65)", tick: "rgba(255, 250, 252, 0.92)", label: "#ffffff", axisLabel: "#ffffff", halo: "rgba(38, 14, 25, 0.86)" },
+        hawaii:      { grid: "rgba(255, 235, 175, 0.45)", band: "rgba(255, 214, 102, 0.78)", glow: "rgba(255, 183, 3, 0.6)",   tick: "rgba(255, 248, 220, 0.9)",  label: "#fffbeb", axisLabel: "#fef3c7", halo: "rgba(10, 35, 55, 0.82)" },
+        hearts:      { grid: "rgba(255, 190, 220, 0.48)", band: "rgba(255, 128, 185, 0.82)", glow: "rgba(255, 77, 148, 0.65)",  tick: "rgba(255, 235, 244, 0.92)", label: "#fff5fa", axisLabel: "#ffe4f0", halo: "rgba(45, 8, 25, 0.84)" },
+        frenchies:   { grid: "rgba(255, 225, 235, 0.45)", band: "rgba(244, 186, 206, 0.78)", glow: "rgba(214, 150, 172, 0.6)",  tick: "rgba(255, 245, 248, 0.9)",  label: "#ffffff", axisLabel: "#fdf2f5", halo: "rgba(36, 20, 26, 0.84)" },
+        coquette:    { grid: "rgba(255, 220, 236, 0.48)", band: "rgba(255, 183, 213, 0.8)",  glow: "rgba(255, 158, 196, 0.6)",  tick: "rgba(255, 244, 249, 0.92)", label: "#ffffff", axisLabel: "#fff0f6", halo: "rgba(42, 14, 27, 0.84)" },
+        sakura:      { grid: "rgba(255, 215, 235, 0.46)", band: "rgba(255, 183, 213, 0.78)", glow: "rgba(244, 114, 182, 0.6)",  tick: "rgba(255, 242, 248, 0.9)",  label: "#ffffff", axisLabel: "#fdf2f8", halo: "rgba(44, 14, 30, 0.84)" },
+        velvet:      { grid: "rgba(251, 180, 215, 0.46)", band: "rgba(244, 114, 182, 0.8)",  glow: "rgba(219, 39, 119, 0.62)",  tick: "rgba(255, 235, 245, 0.9)",  label: "#fff5fa", axisLabel: "#fce7f3", halo: "rgba(34, 6, 20, 0.86)" },
+        cottoncandy: { grid: "rgba(220, 242, 255, 0.46)", band: "rgba(244, 114, 182, 0.78)", glow: "rgba(244, 114, 182, 0.6)",  tick: "rgba(240, 249, 255, 0.92)", label: "#ffffff", axisLabel: "#f0f9ff", halo: "rgba(24, 22, 48, 0.84)" },
+        oled:        { grid: "rgba(150, 225, 255, 0.35)", band: "rgba(100, 210, 255, 0.65)", glow: "rgba(10, 132, 255, 0.55)",  tick: "rgba(210, 245, 255, 0.85)", label: "#e8f8ff", axisLabel: "#bae6fd", halo: "rgba(0, 0, 0, 0.85)" },
+        aurora:      { grid: "rgba(153, 246, 228, 0.42)", band: "rgba(94, 234, 212, 0.75)",  glow: "rgba(45, 212, 191, 0.6)",   tick: "rgba(204, 251, 241, 0.9)",  label: "#f0fdfa", axisLabel: "#ccfbf1", halo: "rgba(6, 24, 34, 0.85)" }
       };
 
       var ARROWS = {
@@ -490,6 +498,17 @@
         }
       }
 
+      function drawHaloText(ctx, text, x, y, fill, halo) {
+        ctx.save();
+        ctx.lineJoin = "round";
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = halo;
+        ctx.strokeText(text, x, y);
+        ctx.fillStyle = fill;
+        ctx.fillText(text, x, y);
+        ctx.restore();
+      }
+
       function drawChart(entries) {
         var canvas = document.getElementById("chart");
         var rect = canvas.getBoundingClientRect();
@@ -521,7 +540,7 @@
         }
 
         var guides = [280, 240, 200, 160, 120, 80];
-        ctx.font = "600 13px -apple-system, sans-serif";
+        ctx.font = "700 13px -apple-system, sans-serif";
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
 
@@ -530,27 +549,40 @@
           var y = yFor(g);
 
           ctx.save();
-          ctx.strokeStyle = (g === 180 || g === 80) ? palette.band : palette.grid;
-          ctx.shadowColor = palette.glow;
-          ctx.shadowBlur = 6;
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = palette.halo;
+          ctx.lineWidth = 3;
           ctx.setLineDash([2, 6]);
           ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
 
+          ctx.strokeStyle = (g === 180 || g === 80) ? palette.band : palette.grid;
+          ctx.shadowColor = palette.glow;
+          ctx.shadowBlur = 7;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+
           ctx.setLineDash([]);
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = palette.halo;
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(w - padR, y); ctx.lineTo(w - padR + 5, y); ctx.stroke();
           ctx.strokeStyle = palette.tick;
+          ctx.lineWidth = 1.5;
           ctx.beginPath(); ctx.moveTo(w - padR, y); ctx.lineTo(w - padR + 5, y); ctx.stroke();
 
-          ctx.fillStyle = palette.label;
-          ctx.fillText(String(g), w - padR + 9, y);
+          drawHaloText(ctx, String(g), w - padR + 9, y, palette.label, palette.halo);
           ctx.restore();
         }
 
         ctx.save();
+        ctx.strokeStyle = palette.halo;
+        ctx.lineWidth = 3.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(w - padR, padT); ctx.lineTo(w - padR, padT + plotH); ctx.stroke();
+
         ctx.strokeStyle = palette.band;
         ctx.shadowColor = palette.glow;
         ctx.shadowBlur = 8;
-        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(w - padR, padT); ctx.lineTo(w - padR, padT + plotH); ctx.stroke();
         ctx.restore();
 
@@ -563,20 +595,23 @@
           var col = dotColor(item.sgv);
 
           ctx.save();
+          ctx.fillStyle = palette.halo;
+          ctx.beginPath(); ctx.arc(x, yDot, (j === 0 ? 6.6 : 5.4), 0, Math.PI * 2); ctx.fill();
+
           ctx.fillStyle = col;
           ctx.shadowColor = col;
-          ctx.shadowBlur = j === 0 ? 14 : 9;
-          ctx.beginPath(); ctx.arc(x, yDot, j === 0 ? 5.2 : 4, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = j === 0 ? 15 : 10;
+          ctx.beginPath(); ctx.arc(x, yDot, j === 0 ? 5.2 : 4.2, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
 
-        ctx.fillStyle = palette.axisLabel;
-        ctx.font = "600 12px -apple-system, sans-serif";
+        ctx.font = "700 12px -apple-system, sans-serif";
         ctx.textBaseline = "top";
         for (var t = 0; t <= 3; t++) {
           var tm = startMs + (windowMs * t) / 3;
           ctx.textAlign = t === 0 ? "left" : (t === 3 ? "right" : "center");
-          ctx.fillText(t === 3 ? "Now" : formatClock(new Date(tm)), xFor(tm), padT + plotH + 5);
+          var labelText = t === 3 ? "Now" : formatClock(new Date(tm));
+          drawHaloText(ctx, labelText, xFor(tm), padT + plotH + 5, palette.axisLabel, palette.halo);
         }
       }
 

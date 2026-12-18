@@ -13,10 +13,67 @@
       height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
       color: #3b1d2a;
-      background: #4b2333 url("./christmas-bg.JPEG") center top / cover no-repeat fixed;
+      background: #000000;
       overflow: hidden;
       -webkit-text-size-adjust: 100%;
     }
+
+    /* Theme backgrounds */
+    body.theme-gingerbread {
+      background: #4b2333 url("./christmas-bg.JPEG") center top / cover no-repeat fixed;
+    }
+    body.theme-hawaii {
+      background:
+        radial-gradient(circle at 82% 16%, rgba(255, 214, 102, 0.34), transparent 34%),
+        radial-gradient(circle at 18% 88%, rgba(255, 128, 171, 0.25), transparent 42%),
+        linear-gradient(160deg, #0b4f6c 0%, #018abe 48%, #26142e 100%);
+    }
+    body.theme-hearts {
+      background:
+        radial-gradient(circle at 20% 24%, rgba(255, 105, 180, 0.35), transparent 32%),
+        radial-gradient(circle at 80% 72%, rgba(255, 45, 120, 0.3), transparent 38%),
+        repeating-radial-gradient(circle at 50% 50%, rgba(255, 182, 213, 0.06) 0 18px, transparent 18px 46px),
+        linear-gradient(155deg, #3b0d24 0%, #6d163c 55%, #220714 100%);
+    }
+    body.theme-frenchies {
+      background:
+        radial-gradient(circle at 16% 18%, rgba(255, 204, 224, 0.26), transparent 30%),
+        radial-gradient(circle at 85% 80%, rgba(214, 168, 140, 0.24), transparent 36%),
+        linear-gradient(160deg, #382529 0%, #5c3a44 52%, #24161b 100%);
+    }
+    body.theme-coquette {
+      background:
+        radial-gradient(circle at 50% 10%, rgba(255, 224, 236, 0.28), transparent 40%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 192, 217, 0.05) 0 14px,
+          transparent 14px 36px
+        ),
+        linear-gradient(180deg, #4a1c31 0%, #2c101d 100%);
+    }
+    body.theme-sakura {
+      background:
+        radial-gradient(circle at 75% 20%, rgba(255, 183, 213, 0.32), transparent 38%),
+        linear-gradient(155deg, #3b172c 0%, #733457 52%, #210c19 100%);
+    }
+    body.theme-velvet {
+      background:
+        radial-gradient(circle at 30% 15%, rgba(244, 114, 182, 0.25), transparent 40%),
+        linear-gradient(145deg, #2a091b 0%, #581234 55%, #16040e 100%);
+    }
+    body.theme-cottoncandy {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(244, 114, 182, 0.32), transparent 42%),
+        radial-gradient(circle at 85% 80%, rgba(125, 211, 252, 0.28), transparent 42%),
+        linear-gradient(160deg, #381c47 0%, #232a52 100%);
+    }
+    body.theme-oled {
+      background: #000000;
+    }
+    body.theme-aurora {
+      background: radial-gradient(circle at 20% 15%, #124e4a 0%, #091826 55%, #04070d 100%);
+    }
+
     .dim-overlay {
       position: fixed;
       inset: 0;
@@ -25,58 +82,85 @@
       z-index: 0;
     }
     body.dim .dim-overlay {
-      background: rgba(18, 6, 11, 0.65);
+      background: rgba(10, 6, 12, 0.65);
     }
+
     .app {
       position: relative;
       z-index: 1;
       height: 100%;
-      max-width: 560px;
+      max-width: 580px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 12px 14px 14px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
+      gap: 10px;
     }
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-shrink: 0;
     }
-    .chip, .dim-btn {
-      background: rgba(255, 245, 248, 0.9);
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .theme-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 245, 248, 0.92);
+      color: #4a1e30;
+      border: 1.5px solid rgba(235, 155, 182, 0.95);
+      white-space: nowrap;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip, .dim-btn, .theme-select {
+      background: rgba(255, 245, 248, 0.92);
       color: #4a1e30;
       border: 1.5px solid rgba(235, 155, 182, 0.95);
       border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 13px;
+      padding: 4px 10px;
+      font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
     }
-    .dim-btn { cursor: pointer; }
+    .dim-btn, .theme-select { cursor: pointer; }
+    .theme-select { max-width: 158px; }
 
     .hero-card {
       margin: 0 auto;
-      width: min(320px, 84vw);
-      padding: 20px 22px 22px;
-      border-radius: 44px;
+      width: min(330px, 86vw);
+      padding: 12px 18px 14px;
+      border-radius: 36px;
       text-align: center;
       background: radial-gradient(circle at 50% 20%, rgba(255, 252, 253, 0.96), rgba(248, 205, 220, 0.92));
-      border: 3px solid rgba(255, 244, 248, 0.98);
-      box-shadow: 0 14px 32px rgba(48, 12, 27, 0.42);
+      border: 2.5px solid rgba(255, 244, 248, 0.98);
+      box-shadow: 0 10px 24px rgba(48, 12, 27, 0.38);
+      flex-shrink: 0;
     }
     .subject-pill {
       display: inline-block;
       background: #fff7fa;
       border: 1.5px solid #e79ab5;
       border-radius: 999px;
-      padding: 3px 14px;
-      font-size: 16px;
+      padding: 2px 12px;
+      font-size: 14px;
       font-weight: 700;
       color: #4a1e30;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
       white-space: nowrap;
     }
     .bg-row {
@@ -86,40 +170,41 @@
       gap: 10px;
     }
     .bg {
-      font-size: 84px;
+      font-size: 64px;
       font-weight: 800;
       line-height: 1;
       color: #2b141e;
       white-space: nowrap;
     }
     .arrow {
-      font-size: 48px;
+      font-size: 40px;
       line-height: 1;
       color: #b8335a;
       font-weight: 700;
       white-space: nowrap;
     }
     .age {
-      margin-top: 8px;
-      font-size: 18px;
+      margin-top: 4px;
+      font-size: 15px;
       font-weight: 700;
       color: #6d3a4f;
       white-space: nowrap;
     }
 
-    .bedside-panel {
-      background: rgba(255, 244, 248, 0.88);
-      border: 3px solid rgba(255, 248, 250, 0.96);
-      border-radius: 28px;
-      padding: 16px 18px;
-      box-shadow: 0 12px 28px rgba(48, 12, 27, 0.36);
+    .meta-strip {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 20px;
+      background: rgba(255, 244, 248, 0.9);
+      border: 2px solid rgba(255, 248, 250, 0.95);
+      box-shadow: 0 8px 20px rgba(48, 12, 27, 0.28);
+      flex-shrink: 0;
     }
     .clock {
-      font-size: 62px;
+      font-size: 32px;
       font-weight: 300;
       line-height: 1;
       color: #3b1d2a;
@@ -127,146 +212,210 @@
     }
     .pills {
       display: flex;
-      justify-content: center;
-      gap: 10px;
+      gap: 6px;
       flex-wrap: nowrap;
     }
     .pill {
-      padding: 6px 12px;
-      border-radius: 10px;
+      padding: 4px 9px;
+      border-radius: 8px;
       border: 1.5px solid #e29ab3;
       background: #fff9fb;
-      font-size: 19px;
+      font-size: 14px;
       font-weight: 700;
       color: #3b1d2a;
       white-space: nowrap;
     }
+
+    .chart-card {
+      flex: 1;
+      min-height: 220px;
+      border-radius: 24px;
+      padding: 10px 10px 8px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 192, 217, 0.14), rgba(22, 10, 16, 0.88) 72%),
+        rgba(18, 9, 14, 0.86);
+      border: 2px solid rgba(255, 196, 218, 0.65);
+      box-shadow:
+        0 0 22px rgba(255, 150, 190, 0.28),
+        inset 0 0 24px rgba(255, 170, 205, 0.12);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .hours-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 4px 6px;
+      flex-shrink: 0;
+    }
+    .hours {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-wrap: nowrap;
+      font-size: 13px;
+      color: #f8d4e2;
+    }
+    .hours button {
+      border: none;
+      background: transparent;
+      color: #ffe8f1;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .hours button.active {
+      background: linear-gradient(180deg, #ff9ec4, #d85a8c);
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 158, 196, 0.6);
+    }
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 160px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Non-gingerbread dark glass styling */
+    body:not(.theme-gingerbread) .chip,
+    body:not(.theme-gingerbread) .dim-btn,
+    body:not(.theme-gingerbread) .theme-select,
+    body:not(.theme-gingerbread) .theme-badge {
+      background: rgba(24, 24, 30, 0.88);
+      color: #f9f0f5;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    body:not(.theme-gingerbread) .hero-card,
+    body:not(.theme-gingerbread) .meta-strip {
+      background: rgba(20, 18, 28, 0.84);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+    body:not(.theme-gingerbread) .subject-pill,
+    body:not(.theme-gingerbread) .pill {
+      background: rgba(38, 34, 48, 0.92);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #fdf2f7;
+    }
+    body:not(.theme-gingerbread) .bg,
+    body:not(.theme-gingerbread) .clock {
+      color: #ffffff;
+    }
+    body:not(.theme-gingerbread) .arrow {
+      color: #ff9ec4;
+    }
+    body:not(.theme-gingerbread) .age {
+      color: #d4c8d2;
+    }
+    body:not(.theme-gingerbread) .chart-card {
+      background: rgba(12, 12, 20, 0.82);
+    }
+
+    /* Per-theme glow accents */
+    body.theme-hawaii .chart-card {
+      border-color: rgba(255, 214, 102, 0.65);
+      box-shadow: 0 0 22px rgba(255, 183, 77, 0.3), inset 0 0 18px rgba(34, 211, 238, 0.14);
+    }
+    body.theme-hawaii .hours button.active {
+      background: linear-gradient(180deg, #ffb703, #fb8500);
+      box-shadow: 0 0 10px rgba(255, 183, 3, 0.65);
+    }
+
+    body.theme-hearts .chart-card,
+    body.theme-velvet .chart-card {
+      border-color: rgba(255, 110, 175, 0.68);
+      box-shadow: 0 0 24px rgba(255, 77, 148, 0.36), inset 0 0 20px rgba(255, 120, 180, 0.15);
+    }
+    body.theme-hearts .hours button.active,
+    body.theme-velvet .hours button.active {
+      background: linear-gradient(180deg, #ff70b8, #d61f69);
+      box-shadow: 0 0 10px rgba(255, 112, 184, 0.7);
+    }
+
+    body.theme-frenchies .chart-card {
+      border-color: rgba(244, 186, 206, 0.6);
+      box-shadow: 0 0 22px rgba(214, 150, 172, 0.3), inset 0 0 18px rgba(235, 190, 165, 0.12);
+    }
+    body.theme-frenchies .hours button.active {
+      background: linear-gradient(180deg, #e598b5, #9c5a72);
+      box-shadow: 0 0 10px rgba(229, 152, 181, 0.6);
+    }
+
+    body.theme-coquette .chart-card,
+    body.theme-sakura .chart-card {
+      border-color: rgba(255, 183, 213, 0.65);
+      box-shadow: 0 0 22px rgba(255, 158, 196, 0.32), inset 0 0 18px rgba(255, 200, 224, 0.14);
+    }
+    body.theme-coquette .hours button.active,
+    body.theme-sakura .hours button.active {
+      background: linear-gradient(180deg, #ffb3d1, #db5a8e);
+      box-shadow: 0 0 10px rgba(255, 179, 209, 0.65);
+    }
+
+    body.theme-cottoncandy .chart-card {
+      border-color: rgba(125, 211, 252, 0.62);
+      box-shadow: 0 0 22px rgba(244, 114, 182, 0.3), inset 0 0 18px rgba(125, 211, 252, 0.15);
+    }
+    body.theme-cottoncandy .hours button.active {
+      background: linear-gradient(180deg, #7dd3fc, #ec4899);
+      box-shadow: 0 0 10px rgba(244, 114, 182, 0.6);
+    }
+
+    body.theme-oled .chart-card {
+      border-color: rgba(100, 210, 255, 0.45);
+      box-shadow: 0 0 20px rgba(100, 210, 255, 0.22), inset 0 0 18px rgba(100, 210, 255, 0.08);
+    }
+    body.theme-oled .hours button.active {
+      background: #0a84ff;
+      box-shadow: 0 0 10px rgba(10, 132, 255, 0.65);
+    }
+
+    body.theme-aurora .chart-card {
+      border-color: rgba(94, 234, 212, 0.5);
+      box-shadow: 0 0 22px rgba(45, 212, 191, 0.28), inset 0 0 20px rgba(45, 212, 191, 0.1);
+    }
+    body.theme-aurora .hours button.active {
+      background: linear-gradient(180deg, #2dd4bf, #0f766e);
+      box-shadow: 0 0 10px rgba(45, 212, 191, 0.6);
+    }
   </style>
 </head>
-<body>
+<body class="theme-gingerbread">
   <div class="dim-overlay"></div>
   <div class="app">
     <div class="topbar">
-      <div class="chip" id="status">Loading...</div>
-      <button type="button" class="dim-btn" id="dimBtn">Night Dim</button>
+      <div class="brand-left">
+        <div class="chip" id="status">Loading...</div>
+        <div class="theme-badge" id="themeBadge">Pink Gingerbread</div>
+      </div>
+      <div class="topbar-right">
+        <select id="themeSelect" class="theme-select" aria-label="Background theme">
+          <option value="gingerbread">Pink Gingerbread</option>
+          <option value="hawaii">Hawaii</option>
+          <option value="hearts">Hearts</option>
+          <option value="frenchies">French Bulldogs</option>
+          <option value="coquette">Coquette Bows</option>
+          <option value="sakura">Cherry Blossom</option>
+          <option value="velvet">Velvet Rose</option>
+          <option value="cottoncandy">Cotton Candy</option>
+          <option value="oled">OLED Black</option>
+          <option value="aurora">Aurora</option>
+        </select>
+        <button type="button" class="dim-btn" id="dimBtn">Night Dim</button>
+      </div>
     </div>
 
     <div class="hero-card">
       <div class="subject-pill">Winnie</div>
       <div class="bg-row">
         <div class="bg" id="bg">---</div>
-        <div class="arrow" id="arrow"></div>
-      </div>
-      <div class="age" id="age">--</div>
-    </div>
-
-    <div class="bedside-panel">
-      <div class="clock" id="clock">--:--</div>
-      <div class="pills">
-        <span class="pill" id="delta">-- mg/dL</span>
-        <span class="pill" id="iob">IOB ---U</span>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      var BASE_URL = "https://gentle-credit-4adc.meigannettles.workers.dev";
-      var TOKEN = "panel-6c533597561d1d40";
-      var POLL_MS = 60000;
-
-      var ARROWS = {
-        DoubleUp: "↑↑", SingleUp: "↑", FortyFiveUp: "↗",
-        Flat: "→", FortyFiveDown: "↘", SingleDown: "↓", DoubleDown: "↓↓"
-      };
-
-      function entryMs(item) {
-        if (!item) return 0;
-        if (typeof item.mills === "number" && item.mills > 0) return item.mills;
-        if (typeof item.date === "number" && item.date > 0) return item.date;
-        if (typeof item.dateString === "string") {
-          var p = Date.parse(item.dateString);
-          if (!isNaN(p)) return p;
-        }
-        return 0;
-      }
-
-      function xhrJson(path, cb) {
-        var sep = path.indexOf("?") === -1 ? "?" : "&";
-        var url = BASE_URL.replace(/\/+$/, "") + path + sep + "token=" + encodeURIComponent(TOKEN);
-        var req = new XMLHttpRequest();
-        req.open("GET", url, true);
-        req.onreadystatechange = function () {
-          if (req.readyState !== 4) return;
-          if (req.status >= 200 && req.status < 300) {
-            try { cb(null, JSON.parse(req.responseText)); } catch (e) { cb(e); }
-          } else {
-            cb(new Error("HTTP " + req.status));
-          }
-        };
-        req.send();
-      }
-
-      function formatClock(d) {
-        var h = d.getHours() % 12 || 12;
-        var m = d.getMinutes();
-        return h + ":" + (m < 10 ? "0" + m : m);
-      }
-
-      function updateClock() {
-        document.getElementById("clock").textContent = formatClock(new Date());
-      }
-
-      function renderHeader(entries, props) {
-        if (!entries || !entries.length) return;
-        var newest = entries[0];
-        var prev = entries[1] || null;
-        var sgv = newest.sgv;
-
-        document.getElementById("bg").textContent = sgv != null ? sgv : "---";
-        document.getElementById("arrow").textContent = ARROWS[newest.direction] || "";
-
-        var ms = entryMs(newest);
-        var mins = ms ? Math.max(0, Math.round((Date.now() - ms) / 60000)) : 0;
-        document.getElementById("age").textContent = ms ? (mins + " mins ago") : "--";
-
-        var delta = (props && props.delta && typeof props.delta.mgdl === "number")
-          ? props.delta.mgdl
-          : (prev && typeof prev.sgv === "number" && typeof sgv === "number" ? sgv - prev.sgv : null);
-        if (delta !== null) {
-          document.getElementById("delta").textContent = (delta > 0 ? "+" : "") + delta + " mg/dL";
-        }
-        if (props && props.iob && props.iob.display) {
-          document.getElementById("iob").textContent = "IOB " + props.iob.display + "U";
-        }
-      }
-
-      function refresh() {
-        xhrJson("/api/v1/entries.json?count=3", function (err, entries) {
-          if (err || !entries) {
-            document.getElementById("status").textContent = "Fetch error";
-            return;
-          }
-          document.getElementById("status").textContent = "Synced";
-          xhrJson("/api/v2/properties.json", function (pErr, props) {
-            renderHeader(entries, pErr ? null : props);
-          });
-        });
-      }
-
-      document.getElementById("dimBtn").onclick = function () {
-        if (document.body.className === "dim") {
-          document.body.className = "";
-        } else {
-          document.body.className = "dim";
-        }
-      };
-
-      updateClock();
-      refresh();
-      setInterval(updateClock, 15000);
-      setInterval(refresh, POLL_MS);
-    })();
-  </script>
-</body>
-</html>
+        <div class="

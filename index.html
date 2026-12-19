@@ -322,8 +322,8 @@
       }
       .hero-card {
         flex: 0 0 auto;
-        width: min(760px, 92%);
-        max-width: none;
+        width: 92%;
+        max-width: 760px;
         margin: 0 auto;
         padding: 14px 32px 16px;
         border-radius: 36px;
@@ -341,12 +341,12 @@
         gap: 20px;
       }
       .bg {
-        font-size: clamp(108px, 19vh, 152px);
+        font-size: 132px;
         font-weight: 900;
         line-height: 0.96;
       }
       .arrow {
-        font-size: clamp(68px, 12vh, 96px);
+        font-size: 82px;
         font-weight: 900;
       }
       .hero-sub {
@@ -365,7 +365,7 @@
       .chart-card {
         flex: 0 0 auto;
         width: 100%;
-        height: clamp(165px, 31vh, 235px);
+        height: 205px;
         min-height: 165px;
         max-height: 235px;
         margin: 0;
@@ -414,4 +414,422 @@
     body.theme-hearts .hours button.active, body.theme-velvet .hours button.active { background: linear-gradient(180deg, #ff70b8, #d61f69); }
     body.theme-frenchies .chart-card { border-color: rgba(244, 186, 206, 0.62); box-shadow: 0 0 22px rgba(214, 150, 172, 0.34); }
     body.theme-frenchies .hours button.active { background: linear-gradient(180deg, #e598b5, #9c5a72); }
-    body.theme-coquette .chart-card, body.theme-sakura .chart-card { border-color: rgba(255, 183, 213, 0.65); box-shadow:
+    body.theme-coquette .chart-card, body.theme-sakura .chart-card { border-color: rgba(255, 183, 213, 0.65); box-shadow: 0 0 22px rgba(255, 158, 196, 0.36); }
+    body.theme-coquette .hours button.active, body.theme-sakura .hours button.active { background: linear-gradient(180deg, #ffb3d1, #db5a8e); }
+    body.theme-cottoncandy .chart-card { border-color: rgba(125, 211, 252, 0.65); box-shadow: 0 0 22px rgba(244, 114, 182, 0.34); }
+    body.theme-cottoncandy .hours button.active { background: linear-gradient(180deg, #7dd3fc, #ec4899); }
+    body.theme-oled .chart-card { border-color: rgba(100, 210, 255, 0.5); box-shadow: 0 0 20px rgba(100, 210, 255, 0.25); }
+    body.theme-oled .hours button.active { background: #0a84ff; }
+    body.theme-aurora .chart-card { border-color: rgba(94, 234, 212, 0.55); box-shadow: 0 0 22px rgba(45, 212, 191, 0.32); }
+    body.theme-aurora .hours button.active { background: linear-gradient(180deg, #2dd4bf, #0f766e); }
+  </style>
+</head>
+<body class="theme-gingerbread">
+  <div class="dim-overlay"></div>
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="chip" id="status">Loading...</div>
+      </div>
+      <div class="topbar-center">
+        <select id="themeSelect" class="theme-select" aria-label="Background theme">
+          <option value="gingerbread">Pink Gingerbread</option>
+          <option value="hawaii">Hawaii</option>
+          <option value="hearts">Hearts</option>
+          <option value="frenchies">French Bulldogs</option>
+          <option value="coquette">Coquette Bows</option>
+          <option value="sakura">Cherry Blossom</option>
+          <option value="velvet">Velvet Rose</option>
+          <option value="cottoncandy">Cotton Candy</option>
+          <option value="oled">OLED Black</option>
+          <option value="aurora">Aurora</option>
+        </select>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="dim-btn" id="dimBtn">Night Dim</button>
+      </div>
+    </div>
+
+    <div class="meta-strip">
+      <div class="clock" id="clock">--:--</div>
+    </div>
+
+    <div class="hero-card">
+      <div class="subject-pill">Winnie</div>
+      <div class="bg-row">
+        <div class="bg" id="bg">---</div>
+        <div class="arrow" id="arrow"></div>
+      </div>
+      <div class="hero-sub">
+        <span class="age" id="age">--</span>
+        <span class="pills">
+          <span class="pill" id="delta">-- mg/dL</span>
+          <span class="pill" id="iob">IOB ---U</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="hours-bar">
+        <div class="hours">
+          <span>Hours:</span>
+          <button type="button" data-hours="2" class="active">2</button>
+          <button type="button" data-hours="3">3</button>
+          <button type="button" data-hours="6">6</button>
+          <button type="button" data-hours="12">12</button>
+          <button type="button" data-hours="24">24</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="chart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var BASE_URL = "https://gentle-credit-4adc.meigannettles.workers.dev";
+      var TOKEN = "panel-6c533597561d1d40";
+      var POLL_MS = 60000;
+      var THEME_KEY = "bgnightwatch_theme";
+
+      var LOW = 70;
+      var TARGET_LOW = 80;
+      var TARGET_HIGH = 180;
+      var Y_MIN = 60;
+      var Y_MAX = 300;
+
+      var DIM_START_HOUR = 21; // 9:00 PM
+      var DIM_END_HOUR = 7;    // 7:00 AM
+
+      var selectedHours = 2;
+      var selectedTheme = "gingerbread";
+      var latestEntries = [];
+      var resizeTimer = null;
+      var manualDimOverride = null;
+      var lastDimPeriod = null;
+
+      var THEME_META = {
+        gingerbread: { grid: "rgba(255, 240, 246, 0.52)", band: "rgba(255, 225, 238, 0.85)", glow: "rgba(255, 145, 190, 0.65)", tick: "rgba(255, 250, 252, 0.92)", label: "#ffffff", axisLabel: "#ffffff", halo: "rgba(38, 14, 25, 0.86)" },
+        hawaii:      { grid: "rgba(255, 235, 175, 0.45)", band: "rgba(255, 214, 102, 0.78)", glow: "rgba(255, 183, 3, 0.6)",   tick: "rgba(255, 248, 220, 0.9)",  label: "#fffbeb", axisLabel: "#fef3c7", halo: "rgba(10, 35, 55, 0.82)" },
+        hearts:      { grid: "rgba(255, 190, 220, 0.48)", band: "rgba(255, 128, 185, 0.82)", glow: "rgba(255, 77, 148, 0.65)",  tick: "rgba(255, 235, 244, 0.92)", label: "#fff5fa", axisLabel: "#ffe4f0", halo: "rgba(45, 8, 25, 0.84)" },
+        frenchies:   { grid: "rgba(255, 225, 235, 0.45)", band: "rgba(244, 186, 206, 0.78)", glow: "rgba(214, 150, 172, 0.6)",  tick: "rgba(255, 245, 248, 0.9)",  label: "#ffffff", axisLabel: "#fdf2f5", halo: "rgba(36, 20, 26, 0.84)" },
+        coquette:    { grid: "rgba(255, 220, 236, 0.48)", band: "rgba(255, 183, 213, 0.8)",  glow: "rgba(255, 158, 196, 0.6)",  tick: "rgba(255, 244, 249, 0.92)", label: "#ffffff", axisLabel: "#fff0f6", halo: "rgba(42, 14, 27, 0.84)" },
+        sakura:      { grid: "rgba(255, 215, 235, 0.46)", band: "rgba(255, 183, 213, 0.78)", glow: "rgba(244, 114, 182, 0.6)",  tick: "rgba(255, 242, 248, 0.9)",  label: "#ffffff", axisLabel: "#fdf2f8", halo: "rgba(44, 14, 30, 0.84)" },
+        velvet:      { grid: "rgba(251, 180, 215, 0.46)", band: "rgba(244, 114, 182, 0.8)",  glow: "rgba(219, 39, 119, 0.62)",  tick: "rgba(255, 235, 245, 0.9)",  label: "#fff5fa", axisLabel: "#fce7f3", halo: "rgba(34, 6, 20, 0.86)" },
+        cottoncandy: { grid: "rgba(220, 242, 255, 0.46)", band: "rgba(244, 114, 182, 0.78)", glow: "rgba(244, 114, 182, 0.6)",  tick: "rgba(240, 249, 255, 0.92)", label: "#ffffff", axisLabel: "#f0f9ff", halo: "rgba(24, 22, 48, 0.84)" },
+        oled:        { grid: "rgba(150, 225, 255, 0.35)", band: "rgba(100, 210, 255, 0.65)", glow: "rgba(10, 132, 255, 0.55)",  tick: "rgba(210, 245, 255, 0.85)", label: "#e8f8ff", axisLabel: "#bae6fd", halo: "rgba(0, 0, 0, 0.85)" },
+        aurora:      { grid: "rgba(153, 246, 228, 0.42)", band: "rgba(94, 234, 212, 0.75)",  glow: "rgba(45, 212, 191, 0.6)",   tick: "rgba(204, 251, 241, 0.9)",  label: "#f0fdfa", axisLabel: "#ccfbf1", halo: "rgba(6, 24, 34, 0.85)" }
+      };
+
+      var ARROWS = {
+        DoubleUp: "↑↑", SingleUp: "↑", FortyFiveUp: "↗",
+        Flat: "→", FortyFiveDown: "↘", SingleDown: "↓", DoubleDown: "↓↓"
+      };
+
+      var themeSelect = document.getElementById("themeSelect");
+      var dimBtn = document.getElementById("dimBtn");
+
+      function isScheduledDim(now) {
+        var h = now.getHours();
+        return h >= DIM_START_HOUR || h < DIM_END_HOUR;
+      }
+
+      function setBodyDim(isDim, isAuto) {
+        document.body.className = "theme-" + selectedTheme + (isDim ? " dim" : "");
+        if (dimBtn) {
+          dimBtn.textContent = isDim ? (isAuto ? "Auto Dim" : "Dim On") : "Night Dim";
+        }
+      }
+
+      function syncDimSchedule(now) {
+        var current = now || new Date();
+        var scheduled = isScheduledDim(current);
+        var periodKey = scheduled ? "night" : "day";
+        if (periodKey !== lastDimPeriod) {
+          lastDimPeriod = periodKey;
+          manualDimOverride = null;
+        }
+        var activeDim = manualDimOverride !== null ? manualDimOverride : scheduled;
+        setBodyDim(activeDim, manualDimOverride === null && scheduled);
+      }
+
+      function applyTheme(theme) {
+        selectedTheme = THEME_META[theme] ? theme : "gingerbread";
+        if (themeSelect) themeSelect.value = selectedTheme;
+        try { localStorage.setItem(THEME_KEY, selectedTheme); } catch (e) {}
+        syncDimSchedule(new Date());
+        if (latestEntries.length) drawChart(latestEntries, 0);
+      }
+
+      try { selectedTheme = localStorage.getItem(THEME_KEY) || "gingerbread"; } catch (e) {}
+      applyTheme(selectedTheme);
+
+      if (themeSelect) {
+        themeSelect.onchange = function () { applyTheme(this.value); };
+      }
+
+      function entryMs(item) {
+        if (!item) return 0;
+        if (typeof item.mills === "number" && item.mills > 0) return item.mills;
+        if (typeof item.date === "number" && item.date > 0) return item.date;
+        if (typeof item.dateString === "string") {
+          var p = Date.parse(item.dateString);
+          if (!isNaN(p)) return p;
+        }
+        return 0;
+      }
+
+      function xhrJson(path, cb) {
+        var sep = path.indexOf("?") === -1 ? "?" : "&";
+        var url = BASE_URL.replace(/\/+$/, "") + path + sep + "token=" + encodeURIComponent(TOKEN);
+        var req = new XMLHttpRequest();
+        var done = false;
+        req.open("GET", url, true);
+        req.timeout = 12000;
+        req.ontimeout = function () {
+          if (done) return;
+          done = true;
+          cb(new Error("Timeout"));
+        };
+        req.onreadystatechange = function () {
+          if (done || req.readyState !== 4) return;
+          done = true;
+          if (req.status >= 200 && req.status < 300) {
+            try { cb(null, JSON.parse(req.responseText)); } catch (e) { cb(new Error("JSON error")); }
+          } else {
+            cb(new Error("HTTP " + req.status));
+          }
+        };
+        req.send();
+      }
+
+      function formatClock(d) {
+        var h = d.getHours() % 12 || 12;
+        var m = d.getMinutes();
+        return h + ":" + (m < 10 ? "0" + m : m);
+      }
+
+      function dotColor(sgv) {
+        if (sgv <= LOW) return "#ff453a";
+        if (sgv < TARGET_LOW || sgv > TARGET_HIGH) return "#ffe600";
+        return "#4dff2b";
+      }
+
+      function updateClock() {
+        var now = new Date();
+        document.getElementById("clock").textContent = formatClock(now);
+        syncDimSchedule(now);
+      }
+
+      function renderHeader(entries, props) {
+        if (!entries || !entries.length) return;
+        var newest = entries[0];
+        var prev = entries[1] || null;
+        var sgv = newest.sgv;
+
+        document.getElementById("bg").textContent = sgv != null ? sgv : "---";
+        document.getElementById("arrow").textContent = ARROWS[newest.direction] || "";
+
+        var ms = entryMs(newest);
+        var mins = ms ? Math.max(0, Math.round((Date.now() - ms) / 60000)) : 0;
+        document.getElementById("age").textContent = ms ? (mins + " mins ago") : "--";
+
+        var delta = (props && props.delta && typeof props.delta.mgdl === "number")
+          ? props.delta.mgdl
+          : (prev && typeof prev.sgv === "number" && typeof sgv === "number" ? sgv - prev.sgv : null);
+        if (delta !== null) {
+          document.getElementById("delta").textContent = (delta > 0 ? "+" : "") + delta + " mg/dL";
+        }
+        if (props && props.iob && props.iob.display) {
+          document.getElementById("iob").textContent = "IOB " + props.iob.display + "U";
+        }
+      }
+
+      function drawHaloText(ctx, text, x, y, fill, halo) {
+        ctx.save();
+        ctx.lineJoin = "round";
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = halo;
+        ctx.strokeText(text, x, y);
+        ctx.fillStyle = fill;
+        ctx.fillText(text, x, y);
+        ctx.restore();
+      }
+
+      function drawChart(entries, retryCount) {
+        var canvas = document.getElementById("chart");
+        if (!canvas) return;
+        var wrap = canvas.parentNode;
+        var rect = canvas.getBoundingClientRect();
+        var w = Math.floor(rect.width);
+        var h = Math.floor(rect.height);
+
+        if ((w < 20 || h < 20) && wrap) {
+          var wRect = wrap.getBoundingClientRect();
+          w = Math.max(w, Math.floor(wRect.width));
+          h = Math.max(h, Math.floor(wRect.height));
+        }
+
+        if ((w < 20 || h < 20) && (retryCount || 0) < 12) {
+          setTimeout(function () {
+            drawChart(entries, (retryCount || 0) + 1);
+          }, 150);
+          return;
+        }
+
+        w = Math.max(240, w);
+        h = Math.max(72, h);
+        var dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(w * dpr));
+        canvas.height = Math.max(1, Math.floor(h * dpr));
+
+        var ctx = canvas.getContext("2d");
+        if (ctx.setTransform) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        } else {
+          ctx.scale(dpr, dpr);
+        }
+
+        var padL = 8, padR = 50, padT = 6, padB = 20;
+        var plotW = Math.max(10, w - padL - padR);
+        var plotH = Math.max(10, h - padT - padB);
+
+        ctx.clearRect(0, 0, w, h);
+
+        var palette = THEME_META[selectedTheme] || THEME_META.gingerbread;
+        var now = Date.now();
+        var windowMs = selectedHours * 3600 * 1000;
+        var startMs = now - windowMs;
+
+        function yFor(v) {
+          var c = Math.max(Y_MIN, Math.min(Y_MAX, v));
+          return padT + (1 - (c - Y_MIN) / (Y_MAX - Y_MIN)) * plotH;
+        }
+        function xFor(ms) {
+          return padL + ((ms - startMs) / windowMs) * plotW;
+        }
+
+        var guides = [280, 240, 200, 160, 120, 80];
+        ctx.font = "700 12px -apple-system, sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+
+        for (var i = 0; i < guides.length; i++) {
+          var g = guides[i];
+          var y = yFor(g);
+
+          ctx.save();
+          ctx.strokeStyle = palette.halo;
+          ctx.lineWidth = 3;
+          ctx.setLineDash([2, 6]);
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+
+          ctx.strokeStyle = (g === 180 || g === 80) ? palette.band : palette.grid;
+          ctx.shadowColor = palette.glow;
+          ctx.shadowBlur = 7;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+
+          ctx.setLineDash([]);
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = palette.halo;
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(w - padR, y); ctx.lineTo(w - padR + 5, y); ctx.stroke();
+          ctx.strokeStyle = palette.tick;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(w - padR, y); ctx.lineTo(w - padR + 5, y); ctx.stroke();
+
+          drawHaloText(ctx, String(g), w - padR + 9, y, palette.label, palette.halo);
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.strokeStyle = palette.halo;
+        ctx.lineWidth = 3.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(w - padR, padT); ctx.lineTo(w - padR, padT + plotH); ctx.stroke();
+
+        ctx.strokeStyle = palette.band;
+        ctx.shadowColor = palette.glow;
+        ctx.shadowBlur = 8;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(w - padR, padT); ctx.lineTo(w - padR, padT + plotH); ctx.stroke();
+        ctx.restore();
+
+        for (var j = 0; j < entries.length; j++) {
+          var item = entries[j];
+          var ms = entryMs(item);
+          if (typeof item.sgv !== "number" || !ms || ms < startMs) continue;
+          var x = xFor(ms);
+          var yDot = yFor(item.sgv);
+          var col = dotColor(item.sgv);
+
+          ctx.save();
+          ctx.fillStyle = palette.halo;
+          ctx.beginPath(); ctx.arc(x, yDot, (j === 0 ? 6.6 : 5.4), 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = col;
+          ctx.shadowColor = col;
+          ctx.shadowBlur = j === 0 ? 15 : 10;
+          ctx.beginPath(); ctx.arc(x, yDot, j === 0 ? 5.2 : 4.2, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.font = "700 11px -apple-system, sans-serif";
+        ctx.textBaseline = "top";
+        for (var t = 0; t <= 3; t++) {
+          var tm = startMs + (windowMs * t) / 3;
+          ctx.textAlign = t === 0 ? "left" : (t === 3 ? "right" : "center");
+          var labelText = t === 3 ? "Now" : formatClock(new Date(tm));
+          drawHaloText(ctx, labelText, xFor(tm), padT + plotH + 4, palette.axisLabel, palette.halo);
+        }
+      }
+
+      function refresh() {
+        var count = Math.max(24, Math.ceil((selectedHours * 60) / 5) + 10);
+        document.getElementById("status").textContent = "Syncing...";
+        xhrJson("/api/v1/entries.json?count=" + count, function (err, entries) {
+          if (err || !entries) {
+            document.getElementById("status").textContent = err ? err.message : "Fetch error";
+            return;
+          }
+          latestEntries = entries;
+          document.getElementById("status").textContent = "Synced";
+          drawChart(latestEntries, 0);
+          xhrJson("/api/v2/properties.json", function (pErr, props) {
+            renderHeader(latestEntries, pErr ? null : props);
+          });
+        });
+      }
+
+      var buttons = document.querySelectorAll(".hours button");
+      for (var b = 0; b < buttons.length; b++) {
+        buttons[b].onclick = function () {
+          for (var k = 0; k < buttons.length; k++) { buttons[k].className = ""; }
+          this.className = "active";
+          selectedHours = parseInt(this.getAttribute("data-hours"), 10);
+          refresh();
+        };
+      }
+
+      dimBtn.onclick = function () {
+        var currentlyDim = document.body.className.indexOf("dim") !== -1;
+        manualDimOverride = !currentlyDim;
+        setBodyDim(manualDimOverride, false);
+      };
+
+      updateClock();
+      refresh();
+      setInterval(updateClock, 15000);
+      setInterval(refresh, POLL_MS);
+      window.onresize = function () {
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          if (latestEntries.length) drawChart(latestEntries, 0);
+        }, 120);
+      };
+    })();
+  </script>
+</body>
+</html>

@@ -110,18 +110,10 @@
       gap: 8px;
       flex-shrink: 0;
     }
-    .topbar-left {
-      justify-self: start;
-      min-width: 0;
-    }
-    .topbar-center {
-      justify-self: center;
-      min-width: 0;
-    }
-    .topbar-right {
-      justify-self: end;
-      min-width: 0;
-    }
+    .topbar-left { justify-self: start; min-width: 0; }
+    .topbar-center { justify-self: center; min-width: 0; }
+    .topbar-right { justify-self: end; min-width: 0; }
+
     .chip, .dim-btn, .theme-select {
       background: rgba(255, 245, 248, 0.92);
       color: #4a1e30;
@@ -235,9 +227,10 @@
 
     /* Compact transparent glowing chart card */
     .chart-card {
-      flex: 0 1 220px;
-      min-height: 155px;
-      max-height: 250px;
+      flex: 0 1 215px;
+      height: 215px;
+      min-height: 150px;
+      max-height: 245px;
       border-radius: 24px;
       padding: 8px 10px 8px;
       background: transparent;
@@ -303,81 +296,81 @@
       background: transparent;
     }
 
-    /* Wide tablet / nightstand landscape: big BG + smaller graph */
+    /* Wide tablet / nightstand landscape: full-width compact landscape graph */
     @media (min-width: 720px) and (orientation: landscape), (min-width: 960px) {
       html, body {
-        overflow: auto;
+        overflow: hidden;
       }
       .app {
-        max-width: none;
+        max-width: 1180px;
         width: 100%;
-        height: auto;
-        min-height: 100dvh;
-        display: grid;
-        grid-template-columns: minmax(340px, 1.15fr) minmax(300px, 0.85fr);
-        grid-template-rows: auto minmax(240px, 1fr);
-        gap: 14px;
-        padding:
-          calc(14px + env(safe-area-inset-top))
-          calc(18px + env(safe-area-inset-right))
-          calc(16px + env(safe-area-inset-bottom))
-          calc(18px + env(safe-area-inset-left));
-      }
-      .topbar {
-        grid-column: 1 / -1;
-      }
-      .side-stack {
-        grid-column: 1;
-        grid-row: 2;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
         justify-content: space-between;
         gap: 12px;
+        padding:
+          calc(14px + env(safe-area-inset-top))
+          calc(22px + env(safe-area-inset-right))
+          calc(16px + env(safe-area-inset-bottom))
+          calc(22px + env(safe-area-inset-left));
+      }
+      .side-stack {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex: 1 1 auto;
+        min-height: 0;
       }
       .hero-card {
-        width: 100%;
-        max-width: none;
-        margin: 0;
         flex: 1 1 auto;
+        width: auto;
+        max-width: 760px;
+        margin: 0;
+        height: 100%;
+        max-height: 360px;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        padding: 20px 24px;
+        padding: 18px 28px;
       }
       .bg {
-        font-size: 132px;
+        font-size: 138px;
       }
       .arrow {
-        font-size: 84px;
+        font-size: 88px;
       }
       .age {
         font-size: 20px;
       }
       .meta-strip {
-        flex-direction: row;
-        justify-content: space-between;
+        flex: 0 0 280px;
+        flex-direction: column;
         align-items: center;
+        justify-content: center;
         gap: 12px;
-        padding: 12px 18px;
+        padding: 20px 18px;
+        height: 100%;
+        max-height: 360px;
       }
       .clock {
-        font-size: 40px;
+        font-size: 52px;
+      }
+      .pills {
+        flex-wrap: wrap;
+        justify-content: center;
       }
       .pill {
         font-size: 16px;
-        padding: 5px 12px;
+        padding: 6px 12px;
       }
       .chart-card {
-        grid-column: 2;
-        grid-row: 2;
-        flex: initial;
-        max-height: 360px;
-        min-height: 210px;
-        height: 100%;
-        align-self: center;
-        padding: 10px 12px 8px;
-      }
-      .canvas-wrap {
-        min-height: 165px;
-        height: 100%;
+        flex: 0 0 auto;
+        width: 100%;
+        height: clamp(175px, 27vh, 245px);
+        max-height: 245px;
+        padding: 8px 14px 8px;
       }
     }
 
@@ -508,7 +501,7 @@
       var selectedTheme = "gingerbread";
       var latestEntries = [];
       var resizeTimer = null;
-      var manualDimOverride = null; // null = follow schedule, true/false = override for current period
+      var manualDimOverride = null;
       var lastDimPeriod = null;
 
       var THEME_META = {
@@ -681,7 +674,7 @@
         }
 
         w = Math.max(240, w);
-        h = Math.max(120, h);
+        h = Math.max(115, h);
         var dpr = window.devicePixelRatio || 1;
         canvas.width = Math.max(1, Math.floor(w * dpr));
         canvas.height = Math.max(1, Math.floor(h * dpr));

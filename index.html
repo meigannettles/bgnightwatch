@@ -126,6 +126,13 @@
     .dim-btn, .theme-select { cursor: pointer; }
     .theme-select { max-width: 150px; }
 
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
     .hero-card {
       margin: 0 auto;
       width: min(330px, 86vw);
@@ -277,6 +284,69 @@
       background: transparent;
     }
 
+    /* Wide tablet / nightstand landscape optimization */
+    @media (min-width: 720px) and (orientation: landscape), (min-width: 960px) {
+      .app {
+        max-width: none;
+        width: 100%;
+        display: grid;
+        grid-template-columns: minmax(290px, 360px) minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 14px;
+        padding:
+          calc(14px + env(safe-area-inset-top))
+          calc(18px + env(safe-area-inset-right))
+          calc(16px + env(safe-area-inset-bottom))
+          calc(18px + env(safe-area-inset-left));
+      }
+      .topbar {
+        grid-column: 1 / -1;
+      }
+      .side-stack {
+        grid-column: 1;
+        grid-row: 2;
+        height: 100%;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .hero-card {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 18px 20px;
+      }
+      .bg {
+        font-size: 84px;
+      }
+      .arrow {
+        font-size: 52px;
+      }
+      .meta-strip {
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+      }
+      .clock {
+        font-size: 48px;
+      }
+      .pills {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .chart-card {
+        grid-column: 2;
+        grid-row: 2;
+        min-height: 0;
+        height: 100%;
+        padding: 12px 14px 10px;
+      }
+    }
+
     body:not(.theme-gingerbread) .chip,
     body:not(.theme-gingerbread) .dim-btn,
     body:not(.theme-gingerbread) .theme-select {
@@ -344,20 +414,22 @@
       </div>
     </div>
 
-    <div class="hero-card">
-      <div class="subject-pill">Winnie</div>
-      <div class="bg-row">
-        <div class="bg" id="bg">---</div>
-        <div class="arrow" id="arrow"></div>
+    <div class="side-stack">
+      <div class="hero-card">
+        <div class="subject-pill">Winnie</div>
+        <div class="bg-row">
+          <div class="bg" id="bg">---</div>
+          <div class="arrow" id="arrow"></div>
+        </div>
+        <div class="age" id="age">--</div>
       </div>
-      <div class="age" id="age">--</div>
-    </div>
 
-    <div class="meta-strip">
-      <div class="clock" id="clock">--:--</div>
-      <div class="pills">
-        <span class="pill" id="delta">-- mg/dL</span>
-        <span class="pill" id="iob">IOB ---U</span>
+      <div class="meta-strip">
+        <div class="clock" id="clock">--:--</div>
+        <div class="pills">
+          <span class="pill" id="delta">-- mg/dL</span>
+          <span class="pill" id="iob">IOB ---U</span>
+        </div>
       </div>
     </div>
 
@@ -521,13 +593,18 @@
         var canvas = document.getElementById("chart");
         var rect = canvas.getBoundingClientRect();
         var dpr = window.devicePixelRatio || 1;
-        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        var w = Math.max(1, rect.width);
+        var h = Math.max(1, rect.height);
+        canvas.width = Math.max(1, Math.floor(w * dpr));
+        canvas.height = Math.max(1, Math.floor(h * dpr));
 
         var ctx = canvas.getContext("2d");
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (ctx.setTransform) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        } else {
+          ctx.scale(dpr, dpr);
+        }
 
-        var w = rect.width, h = rect.height;
         var padL = 8, padR = 50, padT = 8, padB = 22;
         var plotW = Math.max(10, w - padL - padR);
         var plotH = Math.max(10, h - padT - padB);

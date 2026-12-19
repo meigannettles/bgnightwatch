@@ -223,7 +223,7 @@
     /* Transparent glowing chart card */
     .chart-card {
       flex: 1 1 auto;
-      min-height: 220px;
+      min-height: 240px;
       border-radius: 24px;
       padding: 10px 10px 8px;
       background: transparent;
@@ -276,30 +276,32 @@
     .canvas-wrap {
       position: relative;
       flex: 1 1 auto;
-      min-height: 180px;
+      min-height: 190px;
       width: 100%;
     }
     canvas {
       position: absolute;
       top: 0;
       left: 0;
-      right: 0;
-      bottom: 0;
-      display: block;
       width: 100%;
       height: 100%;
+      display: block;
       background: transparent;
     }
 
     /* Wide tablet / nightstand landscape optimization */
     @media (min-width: 720px) and (orientation: landscape), (min-width: 960px) {
+      html, body {
+        overflow: auto;
+      }
       .app {
         max-width: none;
         width: 100%;
-        height: 100%;
+        height: auto;
+        min-height: 100dvh;
         display: grid;
-        grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
-        grid-template-rows: auto 1fr;
+        grid-template-columns: minmax(250px, 330px) minmax(0, 1fr);
+        grid-template-rows: auto minmax(340px, 1fr);
         gap: 14px;
         padding:
           calc(14px + env(safe-area-inset-top))
@@ -313,26 +315,20 @@
       .side-stack {
         grid-column: 1;
         grid-row: 2;
-        height: auto;
-        align-self: stretch;
-        justify-content: space-between;
+        justify-content: flex-start;
         gap: 14px;
       }
       .hero-card {
         width: 100%;
         max-width: none;
         margin: 0;
-        flex: 1 1 auto;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
         padding: 18px 20px;
       }
       .bg {
-        font-size: 76px;
+        font-size: 72px;
       }
       .arrow {
-        font-size: 48px;
+        font-size: 46px;
       }
       .meta-strip {
         flex-direction: column;
@@ -341,7 +337,7 @@
         padding: 14px;
       }
       .clock {
-        font-size: 42px;
+        font-size: 40px;
       }
       .pills {
         flex-wrap: wrap;
@@ -350,14 +346,12 @@
       .chart-card {
         grid-column: 2;
         grid-row: 2;
-        display: flex;
-        flex-direction: column;
-        min-height: 240px;
+        min-height: 340px;
         height: 100%;
         padding: 12px 14px 10px;
       }
       .canvas-wrap {
-        min-height: 180px;
+        min-height: 280px;
         height: 100%;
       }
     }
@@ -608,19 +602,26 @@
       function drawChart(entries, retryCount) {
         var canvas = document.getElementById("chart");
         if (!canvas) return;
+        var wrap = canvas.parentNode;
         var rect = canvas.getBoundingClientRect();
         var w = Math.floor(rect.width);
         var h = Math.floor(rect.height);
 
-        if ((w < 20 || h < 20) && (retryCount || 0) < 8) {
+        if ((w < 20 || h < 20) && wrap) {
+          var wRect = wrap.getBoundingClientRect();
+          w = Math.max(w, Math.floor(wRect.width));
+          h = Math.max(h, Math.floor(wRect.height));
+        }
+
+        if ((w < 20 || h < 20) && (retryCount || 0) < 12) {
           setTimeout(function () {
             drawChart(entries, (retryCount || 0) + 1);
           }, 150);
           return;
         }
 
-        w = Math.max(1, w);
-        h = Math.max(1, h);
+        w = Math.max(240, w);
+        h = Math.max(180, h);
         var dpr = window.devicePixelRatio || 1;
         canvas.width = Math.max(1, Math.floor(w * dpr));
         canvas.height = Math.max(1, Math.floor(h * dpr));

@@ -301,7 +301,7 @@
       background: transparent;
     }
 
-    /* Landscape: compact centered time pill -> BG card -> wider graph */
+    /* Landscape: compact centered time pill -> giant BG card -> half-height graph */
     @media (min-width: 720px) and (orientation: landscape), (min-width: 960px) {
       .app {
         max-width: 1180px;
@@ -312,45 +312,70 @@
       }
       .meta-strip {
         flex: 0 0 auto;
-        padding: 8px 34px;
+        padding: 7px 34px;
         border-radius: 999px;
       }
       .clock {
-        font-size: 54px;
+        font-size: 50px;
         font-weight: 900;
       }
       .hero-card {
-        flex: 0 0 auto;
-        width: min(760px, 92%);
+        flex: 1 1 0;
+        width: 100%;
         max-width: none;
-        padding: 12px 28px 14px;
-        border-radius: 36px;
+        min-height: 0;
+        margin: 0;
+        padding: 14px 34px 16px;
+        border-radius: 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .subject-pill {
+        font-size: 16px;
+        padding: 3px 18px;
+        margin-bottom: 6px;
+      }
+      .bg-row {
+        gap: 22px;
       }
       .bg {
-        font-size: 114px;
+        font-size: clamp(124px, 24vh, 198px);
         font-weight: 900;
+        line-height: 0.94;
       }
       .arrow {
-        font-size: 72px;
+        font-size: clamp(76px, 14vh, 118px);
         font-weight: 900;
       }
+      .hero-sub {
+        margin-top: 8px;
+        gap: 12px;
+      }
       .age {
-        font-size: 17px;
+        font-size: 19px;
         font-weight: 800;
       }
       .pill {
-        font-size: 15px;
-        padding: 4px 12px;
+        font-size: 16px;
+        padding: 5px 14px;
         font-weight: 800;
       }
       .chart-card {
-        flex: 1 1 0;
+        flex: 0 0 auto;
         width: 100%;
-        height: auto;
-        min-height: 175px;
-        max-height: none;
+        height: clamp(92px, 18vh, 132px);
+        min-height: 92px;
+        max-height: 132px;
         margin: 0;
-        padding: 8px 12px 8px;
+        padding: 6px 12px 6px;
+      }
+      .hours-bar {
+        padding: 1px 6px 3px;
+      }
+      .canvas-wrap {
+        min-height: 60px;
       }
     }
 
@@ -654,7 +679,7 @@
         }
 
         w = Math.max(240, w);
-        h = Math.max(90, h);
+        h = Math.max(56, h);
         var dpr = window.devicePixelRatio || 1;
         canvas.width = Math.max(1, Math.floor(w * dpr));
         canvas.height = Math.max(1, Math.floor(h * dpr));
@@ -666,7 +691,7 @@
           ctx.scale(dpr, dpr);
         }
 
-        var padL = 8, padR = 50, padT = 8, padB = 22;
+        var padL = 8, padR = 50, padT = 6, padB = 18;
         var plotW = Math.max(10, w - padL - padR);
         var plotH = Math.max(10, h - padT - padB);
 
@@ -686,7 +711,7 @@
         }
 
         var guides = [280, 240, 200, 160, 120, 80];
-        ctx.font = "700 13px -apple-system, sans-serif";
+        ctx.font = "700 12px -apple-system, sans-serif";
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
 
@@ -751,13 +776,13 @@
           ctx.restore();
         }
 
-        ctx.font = "700 12px -apple-system, sans-serif";
+        ctx.font = "700 11px -apple-system, sans-serif";
         ctx.textBaseline = "top";
         for (var t = 0; t <= 3; t++) {
           var tm = startMs + (windowMs * t) / 3;
           ctx.textAlign = t === 0 ? "left" : (t === 3 ? "right" : "center");
           var labelText = t === 3 ? "Now" : formatClock(new Date(tm));
-          drawHaloText(ctx, labelText, xFor(tm), padT + plotH + 5, palette.axisLabel, palette.halo);
+          drawHaloText(ctx, labelText, xFor(tm), padT + plotH + 3, palette.axisLabel, palette.halo);
         }
       }
 

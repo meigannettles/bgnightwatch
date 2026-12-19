@@ -26,6 +26,9 @@
     body.theme-gingerbread {
       background: #4b2333 url("./christmas-bg.JPEG") center top / cover no-repeat fixed;
     }
+    body.theme-custom {
+      background: #141118 center center / cover no-repeat fixed;
+    }
     body.theme-hawaii {
       background:
         radial-gradient(circle at 82% 16%, rgba(255, 214, 102, 0.34), transparent 34%),
@@ -108,6 +111,7 @@
       flex: 1 1 0;
       display: flex;
       align-items: center;
+      gap: 6px;
       min-width: 0;
     }
     .topbar-left { justify-content: flex-start; }
@@ -128,6 +132,9 @@
     .theme-select {
       max-width: 175px;
       text-align: center;
+    }
+    .file-input {
+      display: none;
     }
 
     .meta-strip {
@@ -408,6 +415,8 @@
       background: transparent;
     }
 
+    body.theme-custom .chart-card { border-color: rgba(255, 232, 242, 0.72); box-shadow: 0 0 22px rgba(255, 190, 220, 0.35); }
+    body.theme-custom .hours button.active { background: linear-gradient(180deg, #ff9ec4, #d85a8c); }
     body.theme-hawaii .chart-card { border-color: rgba(255, 214, 102, 0.65); box-shadow: 0 0 22px rgba(255, 183, 77, 0.34); }
     body.theme-hawaii .hours button.active { background: linear-gradient(180deg, #ffb703, #fb8500); }
     body.theme-hearts .chart-card, body.theme-velvet .chart-card { border-color: rgba(255, 110, 175, 0.68); box-shadow: 0 0 24px rgba(255, 77, 148, 0.4); }
@@ -434,6 +443,7 @@
       <div class="topbar-center">
         <select id="themeSelect" class="theme-select" aria-label="Background theme">
           <option value="gingerbread">Pink Gingerbread</option>
+          <option value="custom">Custom Photo</option>
           <option value="hawaii">Hawaii</option>
           <option value="hearts">Hearts</option>
           <option value="frenchies">French Bulldogs</option>
@@ -446,7 +456,9 @@
         </select>
       </div>
       <div class="topbar-right">
+        <button type="button" class="dim-btn" id="photoBtn">Choose Photo</button>
         <button type="button" class="dim-btn" id="dimBtn">Night Dim</button>
+        <input type="file" id="photoInput" class="file-input" accept="image/*">
       </div>
     </div>
 
@@ -492,6 +504,7 @@
       var TOKEN = "panel-6c533597561d1d40";
       var POLL_MS = 60000;
       var THEME_KEY = "bgnightwatch_theme";
+      var PHOTO_KEY = "bgnightwatch_custom_photo";
 
       var LOW = 70;
       var TARGET_LOW = 80;
@@ -504,6 +517,7 @@
 
       var selectedHours = 2;
       var selectedTheme = "gingerbread";
+      var customPhotoDataUrl = "";
       var latestEntries = [];
       var resizeTimer = null;
       var manualDimOverride = null;
@@ -511,6 +525,7 @@
 
       var THEME_META = {
         gingerbread: { grid: "rgba(255, 240, 246, 0.52)", band: "rgba(255, 225, 238, 0.85)", glow: "rgba(255, 145, 190, 0.65)", tick: "rgba(255, 250, 252, 0.92)", label: "#ffffff", axisLabel: "#ffffff", halo: "rgba(38, 14, 25, 0.86)" },
+        custom:      { grid: "rgba(255, 240, 246, 0.52)", band: "rgba(255, 225, 238, 0.85)", glow: "rgba(255, 158, 196, 0.65)", tick: "rgba(255, 250, 252, 0.92)", label: "#ffffff", axisLabel: "#ffffff", halo: "rgba(20, 14, 24, 0.88)" },
         hawaii:      { grid: "rgba(255, 235, 175, 0.45)", band: "rgba(255, 214, 102, 0.78)", glow: "rgba(255, 183, 3, 0.6)",   tick: "rgba(255, 248, 220, 0.9)",  label: "#fffbeb", axisLabel: "#fef3c7", halo: "rgba(10, 35, 55, 0.82)" },
         hearts:      { grid: "rgba(255, 190, 220, 0.48)", band: "rgba(255, 128, 185, 0.82)", glow: "rgba(255, 77, 148, 0.65)",  tick: "rgba(255, 235, 244, 0.92)", label: "#fff5fa", axisLabel: "#ffe4f0", halo: "rgba(45, 8, 25, 0.84)" },
         frenchies:   { grid: "rgba(255, 225, 235, 0.45)", band: "rgba(244, 186, 206, 0.78)", glow: "rgba(214, 150, 172, 0.6)",  tick: "rgba(255, 245, 248, 0.9)",  label: "#ffffff", axisLabel: "#fdf2f5", halo: "rgba(36, 20, 26, 0.84)" },
@@ -529,14 +544,35 @@
 
       var themeSelect = document.getElementById("themeSelect");
       var dimBtn = document.getElementById("dimBtn");
+      var photoBtn = document.getElementById("photoBtn");
+      var photoInput = document.getElementById("photoInput");
 
       function isScheduledDim(now) {
         var h = now.getHours();
         return h >= DIM_START_HOUR || h < DIM_END_HOUR;
       }
 
+      function applyCustomPhotoBg() {
+        if (selectedTheme === "custom" && customPhotoDataUrl) {
+          document.body.style.backgroundImage = "url(\"" + customPhotoDataUrl + "\")";
+          document.body.style.backgroundColor = "#141118";
+          document.body.style.backgroundPosition = "center center";
+          document.body.style.backgroundSize = "cover";
+          document.body.style.backgroundRepeat = "no-repeat";
+          document.body.style.backgroundAttachment = "fixed";
+        } else {
+          document.body.style.backgroundImage = "";
+          document.body.style.backgroundColor = "";
+          document.body.style.backgroundPosition = "";
+          document.body.style.backgroundSize = "";
+          document.body.style.backgroundRepeat = "";
+          document.body.style.backgroundAttachment = "";
+        }
+      }
+
       function setBodyDim(isDim, isAuto) {
         document.body.className = "theme-" + selectedTheme + (isDim ? " dim" : "");
+        applyCustomPhotoBg();
         if (dimBtn) {
           dimBtn.textContent = isDim ? (isAuto ? "Auto Dim" : "Dim On") : "Night Dim";
         }
@@ -562,11 +598,60 @@
         if (latestEntries.length) drawChart(latestEntries, 0);
       }
 
-      try { selectedTheme = localStorage.getItem(THEME_KEY) || "gingerbread"; } catch (e) {}
+      try {
+        customPhotoDataUrl = localStorage.getItem(PHOTO_KEY) || "";
+        selectedTheme = localStorage.getItem(THEME_KEY) || "gingerbread";
+      } catch (e) {}
       applyTheme(selectedTheme);
 
       if (themeSelect) {
-        themeSelect.onchange = function () { applyTheme(this.value); };
+        themeSelect.onchange = function () {
+          var nextTheme = this.value;
+          applyTheme(nextTheme);
+          if (nextTheme === "custom" && !customPhotoDataUrl && photoInput) {
+            photoInput.click();
+          }
+        };
+      }
+
+      if (photoBtn && photoInput) {
+        photoBtn.onclick = function () {
+          photoInput.click();
+        };
+        photoInput.onchange = function () {
+          var file = this.files && this.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            var img = new Image();
+            img.onload = function () {
+              var maxDim = 1400;
+              var w = img.width || 1;
+              var h = img.height || 1;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) {
+                  h = Math.round((h * maxDim) / w);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w * maxDim) / h);
+                  h = maxDim;
+                }
+              }
+              var c = document.createElement("canvas");
+              c.width = w;
+              c.height = h;
+              var ctx = c.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              var dataUrl = c.toDataURL("image/jpeg", 0.82);
+              customPhotoDataUrl = dataUrl;
+              try { localStorage.setItem(PHOTO_KEY, dataUrl); } catch (e) {}
+              applyTheme("custom");
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+          this.value = "";
+        };
       }
 
       function entryMs(item) {

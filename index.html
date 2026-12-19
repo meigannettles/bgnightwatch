@@ -130,11 +130,44 @@
       text-align: center;
     }
 
-    .side-stack {
+    .meta-strip {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: fit-content;
+      align-self: center;
+      padding: 7px 22px;
+      border-radius: 999px;
+      background: rgba(255, 244, 248, 0.92);
+      border: 2px solid rgba(255, 248, 250, 0.96);
+      box-shadow: 0 8px 20px rgba(48, 12, 27, 0.28);
       flex-shrink: 0;
+    }
+    .clock {
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: #3b1d2a;
+      white-space: nowrap;
+    }
+    .pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: center;
+    }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #e29ab3;
+      background: #fff9fb;
+      font-size: 13px;
+      font-weight: 800;
+      color: #3b1d2a;
+      white-space: nowrap;
     }
 
     .hero-card {
@@ -181,47 +214,22 @@
       font-weight: 800;
       white-space: nowrap;
     }
+    .hero-sub {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .age {
-      margin-top: 4px;
       font-size: 15px;
       font-weight: 700;
       color: #6d3a4f;
       white-space: nowrap;
     }
-
-    .meta-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: 20px;
-      background: rgba(255, 244, 248, 0.9);
-      border: 2px solid rgba(255, 248, 250, 0.95);
-      box-shadow: 0 8px 20px rgba(48, 12, 27, 0.28);
-      flex-shrink: 0;
-    }
-    .clock {
-      font-size: 32px;
-      font-weight: 900;
-      line-height: 1;
-      color: #3b1d2a;
-      white-space: nowrap;
-    }
-    .pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: nowrap;
-    }
-    .pill {
-      padding: 4px 10px;
-      border-radius: 8px;
-      border: 1.5px solid #e29ab3;
-      background: #fff9fb;
-      font-size: 14px;
-      font-weight: 800;
-      color: #3b1d2a;
-      white-space: nowrap;
+    .hero-card .pills {
+      display: inline-flex;
     }
 
     .chart-card {
@@ -293,7 +301,7 @@
       background: transparent;
     }
 
-    /* Landscape: 3 equal stacked rows (Time -> BG -> Graph), no display: contents */
+    /* Landscape: compact centered time pill -> BG card -> wider graph */
     @media (min-width: 720px) and (orientation: landscape), (min-width: 960px) {
       .app {
         max-width: 1180px;
@@ -302,51 +310,46 @@
         gap: 10px;
         padding: 12px 20px 14px;
       }
-      .meta-strip,
-      .hero-card,
-      .chart-card {
-        flex: 1 1 0;
-        width: 100%;
-        max-width: none;
-        height: auto;
-        min-height: 0;
-        max-height: none;
-        margin: 0;
-      }
       .meta-strip {
-        order: 2;
-        padding: 10px 26px;
+        flex: 0 0 auto;
+        padding: 8px 34px;
+        border-radius: 999px;
       }
       .clock {
-        font-size: 62px;
+        font-size: 54px;
         font-weight: 900;
       }
-      .pill {
-        font-size: 18px;
-        padding: 6px 14px;
-        font-weight: 800;
-      }
       .hero-card {
-        order: 3;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        padding: 8px 24px;
+        flex: 0 0 auto;
+        width: min(760px, 92%);
+        max-width: none;
+        padding: 12px 28px 14px;
+        border-radius: 36px;
       }
       .bg {
-        font-size: 108px;
+        font-size: 114px;
         font-weight: 900;
       }
       .arrow {
-        font-size: 68px;
+        font-size: 72px;
         font-weight: 900;
       }
       .age {
         font-size: 17px;
         font-weight: 800;
       }
+      .pill {
+        font-size: 15px;
+        padding: 4px 12px;
+        font-weight: 800;
+      }
       .chart-card {
-        order: 4;
+        flex: 1 1 0;
+        width: 100%;
+        height: auto;
+        min-height: 175px;
+        max-height: none;
+        margin: 0;
         padding: 8px 12px 8px;
       }
     }
@@ -424,10 +427,6 @@
 
     <div class="meta-strip">
       <div class="clock" id="clock">--:--</div>
-      <div class="pills">
-        <span class="pill" id="delta">-- mg/dL</span>
-        <span class="pill" id="iob">IOB ---U</span>
-      </div>
     </div>
 
     <div class="hero-card">
@@ -436,7 +435,13 @@
         <div class="bg" id="bg">---</div>
         <div class="arrow" id="arrow"></div>
       </div>
-      <div class="age" id="age">--</div>
+      <div class="hero-sub">
+        <span class="age" id="age">--</span>
+        <span class="pills">
+          <span class="pill" id="delta">-- mg/dL</span>
+          <span class="pill" id="iob">IOB ---U</span>
+        </span>
+      </div>
     </div>
 
     <div class="chart-card">
